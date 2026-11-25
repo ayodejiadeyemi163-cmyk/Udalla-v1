@@ -6,10 +6,11 @@ import { z } from "zod";
 
 import { siteUrl } from "@/lib/env";
 import { isDemoMode } from "@/lib/env";
-import { clearSessionCookie, setSessionCookie } from "@/lib/session";
+import { clearSessionCookie, getSessionUser, setSessionCookie } from "@/lib/session";
 import { getStore } from "@/lib/store";
 import { DEMO_IDS } from "@/lib/store/demo";
-import { checkRateLimit, clientKey } from "@/lib/rate-limit";
+import { clientKey } from "@/lib/rate-limit";
+import { checkRateLimitShared } from "@/lib/rate-limit-db";
 import { safeNextPath } from "@/lib/security";
 import { supabaseAuth } from "@/lib/supabase-auth";
 import type { FormState } from "@/lib/form-state";
@@ -52,7 +53,7 @@ export async function sendMagicLink(
   formData: FormData,
 ): Promise<FormState> {
   const requestHeaders = await headers();
-  const limit = checkRateLimit(clientKey(requestHeaders, "magic-link"), {
+  const limit = await checkRateLimitShared(clientKey(requestHeaders, "magic-link"), {
     limit: 5,
     windowMs: 60_000,
   });
@@ -101,7 +102,9 @@ export async function sendMagicLink(
   };
 }
 
-export async function signInWithGoogle(): Promise<void> {
+export async function signInWithGoogle(formData: FormData): Promise<void> {
+  const next = safeNextPath(String(formData.get("next") ?? ""));
+  const callback = `${siteUrl()}/auth/callback?next=${encodeURIComponent(next)}`;
   const client = await supabaseAuth();
   if (!client) {
     redirect(
@@ -114,7 +117,7 @@ export async function signInWithGoogle(): Promise<void> {
 
   const { data, error } = await client.auth.signInWithOAuth({
     provider: "google",
-    options: { redirectTo: `${siteUrl()}/auth/callback` },
+    options: { redirectTo: callback },
   });
 
   if (error || !data.url) {
@@ -122,4 +125,30 @@ export async function signInWithGoogle(): Promise<void> {
   }
 
   redirect(data.url);
+}
+
+/**
+ * Second onboarding step. The customer confirms the name we show on filings.
+ */
+export async function saveOnboardingName(formData: FormData): Promise<void> {
+  const next = safeNextPath(String(formData.get("next") ?? ""));
+  const user = await getSessionUser();
+  if (!user) {
+    redirect("/onboarding");
+  }
+
+  const parsed = z
+    .string()
+    .trim()
+    .min(2, "Enter your full name.")
+    .max(80, "Use 80 characters or fewer.")
+    .safeParse(formData.get("name"));
+
+  if (!parsed.success) {
+    const message = parsed.error.issues[0]?.message ?? "Enter your full name.";
+    redirect(`/onboarding?next=${encodeURIComponent(next)}&error=${encodeURIComponent(message)}`);
+  }
+
+  await getStore().upsertUser({ ...user, name: parsed.data });
+  redirect(next);
 }
