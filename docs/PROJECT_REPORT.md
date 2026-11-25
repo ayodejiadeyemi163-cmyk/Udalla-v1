@@ -379,3 +379,90 @@ Host: `https://site-47eca64bf48843c49e8be2cdd3730edc.freebuff.page/`.
 ## Changelog
 
 - 25 November 2026: report created on branch `finish-pass`. No code changed in Phase 1 other than adding `scripts/verify-db.mjs`.
+
+---
+
+# Update: phases 2 to 4
+
+Branch `finish-pass`. Commits after the base: report (`dda5919`), Nigeria removal (`34cc6b9`), websites (`d680835`), hardening.
+
+## Phase 2: Nigeria removed
+
+| Item | Status | Evidence |
+| --- | --- | --- |
+| Country entry, services, add-ons, compliance removed | DONE | `src/config/countries.ts` lists the UK and US only; `src/config/pricing.ts` has three services and eight compliance services |
+| Guides, FAQ seed, demo seed, SQL seed updated | DONE | `src/content/guides.ts` has two guides; `supabase/migrations/0002_seed.sql` |
+| Removal migration for existing databases | DONE | `supabase/migrations/0003_remove_nigeria.sql` |
+| Paystack removed, Stripe is the only gateway | DONE | `src/lib/payments.ts`, `src/app/api/payments/stripe/route.ts`; the Paystack route was deleted |
+| Naira and NGN removed | DONE | `src/lib/money.ts` maps GBP and USD only; the currency check in `0001_init.sql` allows GBP and USD |
+| Copy updated, registries and FAQ answer | DONE | `src/app/page.tsx` H1 and hero line; FAQ answer "Yes. The UK and US filings are completed online." |
+| Legal pages moved to UK and US wording | DONE | `src/content/legal.ts` uses UK GDPR and US state privacy wording, Stripe, England and Wales |
+| Regression test for removed terms | DONE, passing | `src/lib/removed-market.test.ts`, 1 test, passing |
+| Pricing tests for remaining services | DONE, passing | `src/lib/pricing.test.ts`, 4 tests |
+
+## Phase 3: Websites and leads
+
+| Item | Status | Evidence |
+| --- | --- | --- |
+| Landing page, hero, three tiers, FAQ | DONE | `src/app/websites/page.tsx` |
+| Portfolio hidden until populated, managed in admin | DONE | `listWebsiteProjects(true)`; `src/app/admin/content/page.tsx` section "Our work" |
+| Enquiry form with consent, honeypot, UTM, source | DONE | `src/components/forms/EnquiryForm.tsx`, `submitWebsiteLead` in `src/app/actions/public.ts` |
+| Storage to website_leads, admin read only | DONE | `supabase/migrations/0004_websites.sql`; no select policy |
+| Email to WEBSITE_LEADS_EMAIL, customer confirmation | DONE in code | `src/app/actions/public.ts`; not sent because no Resend key |
+| Thank-you page | DONE | `src/app/websites/thank-you/page.tsx` |
+| Admin list with status, notes, CSV | DONE | `src/app/admin/leads/page.tsx`, `updateWebsiteLeadStatus`, `/admin/export/website-leads` |
+| Cross-sell: checkout checkboxes, dashboard card, disclosure in Terms | DONE | `src/app/start/[country]/[service]/page.tsx`, `buildOrder` in `src/app/actions/checkout.ts`, `src/app/dashboard/page.tsx`, `src/content/legal.ts` |
+| Unique title, description and Service schema | DONE | `src/app/websites/page.tsx` |
+| Internal links from home, header and footer | DONE | Home websites section, nav group "Websites and more", footer |
+| Mobile Lighthouse above 90 | NOT VERIFIED | No Lighthouse run. No browser measurement was made. |
+
+Prices for the tiers live in `src/config/pricing.ts` and are editable at `/admin/pricing`. The seeded values are placeholders for the owner.
+
+## Phase 4: Hardening
+
+| Item | Status | Evidence |
+| --- | --- | --- |
+| CSP nonce, no unsafe-inline for scripts | DONE, verified | `src/middleware.ts`; a local server check returned `script-src 'self' 'nonce-...' 'strict-dynamic'` and script tags carried the nonce |
+| CSP moved out of `next.config.ts` to avoid a second policy | DONE | `next.config.ts` comment |
+| Origin and Host check on state changing requests | DONE, verified | `crossOriginRequest` in `src/middleware.ts`; a POST with `Origin: https://evil.example` returned 403 |
+| Shared Postgres rate limiter | DONE in code, NOT VERIFIED live | `src/lib/rate-limit-db.ts`, `consume_rate_limit` in `0005_hardening.sql`; used by login, website and contact forms, uploads |
+| Session idle and absolute timeouts | DONE, unit tested | `src/lib/session-token.ts` (2 hour idle, 7 day absolute), `src/lib/session-token.test.ts` 5 tests |
+| Session rotation on login | DONE | `setSessionCookie` issues a new token with a new `issuedAt` |
+| Logout clears the session | DONE | `src/app/actions/auth.ts` |
+| No personal data in the cookie | DONE | Token holds a user id and timestamps only |
+| TOTP MFA for lawyer and admin | NOT DONE | Requires Supabase MFA enrolment and a challenge screen |
+| Step-up authentication | NOT DONE | Depends on MFA |
+| Magic byte check on uploads | DONE, previously | `src/lib/upload.ts` |
+| Scanner hook with pending state | DONE in code, NOT VERIFIED | `src/lib/storage.ts` `scanUpload`; sets pending without `UPLOAD_SCANNER_URL`; download refuses anything not clean |
+| Files pending cannot be downloaded | DONE | `src/app/api/documents/[id]/route.ts` returns 409 |
+| Strip image metadata | NOT DONE | No image re-encode step |
+| Files per order limited | DONE | Upload route refuses more than 8 files |
+| Attachment and nosniff on download | DONE | Streaming download with `Content-Disposition` and `X-Content-Type-Options` |
+| Append only audit log trigger | DONE in code, NOT VERIFIED live | `0005_hardening.sql` `audit_log_append_only` |
+| Login does not reveal whether an account exists | DONE | `sendMagicLink` returns one message; Supabase creates the user on first link |
+| Retention config | DONE | `src/config/retention.ts` |
+| Data export | DONE | `src/app/api/me/export/route.ts`, `/dashboard/privacy` |
+| Delete my data flow | PARTIAL | Request is recorded and emailed; automatic purge is not implemented |
+| Retention purge job | NOT DONE | No scheduled deletion |
+| `/api/health` | DONE, verified | Local request returned `{"ok":true,"store":"demo",...}` |
+| Sentry through an environment variable | NOT DONE | `SENTRY_DSN` is documented, but no SDK is wired |
+| Demo guard on the live domain | DONE, unit reachable in code | `demoRefusedOnLiveDomain` in `src/lib/env.ts` |
+| Configuration error page has no variable names | DONE | `src/components/site/ConfigError.tsx` |
+| Dependabot, SECURITY.md, Node pin | DONE | `.github/dependabot.yml`, `SECURITY.md`, `package.json` engines `22.x` |
+| CI dependency and secret checks | PARTIAL | CI runs lint, typecheck, tests and build; gitleaks and `npm audit` steps are not added |
+| SQL tests for row level security | DONE as a script, NOT VERIFIED | `supabase/tests/rls.sql` |
+| Tests for each hardening item | PARTIAL | Session tests added; CSP, CSRF and limiter are verified by the header and curl checks above, not by unit tests |
+
+## Phase 5: Languages
+
+NOT STARTED. No locale routes, message files or translations exist yet. The approach is recorded in the task, not in the code.
+
+## Decisions still needed from the owner
+
+1. Whether to keep the current prices for the three website tiers.
+2. A scanning provider for uploaded documents. Until one is set, every upload stays pending.
+3. Retention periods and the deletion process.
+4. Whether MFA is required for lawyers and admins before launch.
+5. Stripe keys and the webhook endpoint, plus the sending domain for Resend.
+6. Lawyer details and approval to publish.
+7. Legal pages reviewed by a lawyer.
