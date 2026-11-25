@@ -43,5 +43,8 @@ export async function GET(request: Request) {
     }));
 
   await setSessionCookie(user.id);
-  return NextResponse.redirect(new URL(next, url.origin));
+
+  // A first sign in finishes on the onboarding page: confirm the name, then continue.
+  const target = existing ? next : `/onboarding?next=${encodeURIComponent(next)}`;
+  return NextResponse.redirect(new URL(target, url.origin));
 }
