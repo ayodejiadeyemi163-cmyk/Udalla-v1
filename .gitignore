@@ -39,3 +39,5 @@ freebuff.wrangler.jsonc
 
 # Chat attachments and deliverables
 files/
+
+.deploy-tmp/

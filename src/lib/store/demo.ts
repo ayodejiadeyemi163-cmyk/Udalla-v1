@@ -361,14 +361,27 @@ export function exportDemoState(): string {
 }
 
 export function importDemoState(json: string): void {
-  const parsed = JSON.parse(json) as Db;
+  const parsed = JSON.parse(json) as Partial<Db>;
   if (!parsed || !Array.isArray(parsed.users) || !parsed.settings) {
     throw new Error("Demo state is not readable");
   }
-  if (Array.isArray(parsed.lawyers)) {
-    parsed.lawyers = parsed.lawyers.filter((lawyer) => !lawyer.id.startsWith("law_demo"));
+  // Stored state can be older than the current shape. Backfill collections
+  // and settings that a previous version of the demo store did not write, so
+  // a page reading a newer collection does not crash on undefined.
+  const seeded = seedDb();
+  const merged = { ...seeded, ...parsed } as Record<string, unknown>;
+  for (const key of Object.keys(seeded) as (keyof Db)[]) {
+    const fallback = seeded[key];
+    const current = merged[key as string];
+    if (Array.isArray(fallback) && !Array.isArray(current)) {
+      merged[key as string] = fallback;
+    }
   }
-  globalStore.__udallaDemoDb = parsed;
+  const state = merged as unknown as Db;
+  if (Array.isArray(state.lawyers)) {
+    state.lawyers = state.lawyers.filter((lawyer) => !lawyer.id.startsWith("law_demo"));
+  }
+  globalStore.__udallaDemoDb = state;
 }
 
 function clone<T>(value: T): T {

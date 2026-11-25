@@ -5,9 +5,20 @@ const LIVE_DOMAIN = "https://udalla.org";
 /**
  * Demo mode is refused on the live domain. A preview may run with demo data;
  * the public site may not.
+ *
+ * This reads the explicit environment variable only. It must never use
+ * siteUrl(), whose fallback is the live domain, or a preview without a site
+ * URL would be mistaken for production and would refuse demo mode.
  */
 export function demoRefusedOnLiveDomain(): boolean {
-  return process.env.DEMO_MODE === "true" && siteUrl() === LIVE_DOMAIN;
+  return process.env.DEMO_MODE === "true" && explicitSiteUrl() === LIVE_DOMAIN;
+}
+
+/** The configured site URL, or undefined when the host did not set one. */
+function explicitSiteUrl(): string | undefined {
+  const value = process.env.NEXT_PUBLIC_SITE_URL;
+  if (!value) return undefined;
+  return value.replace(/\/+$/, "");
 }
 
 export function isDemoMode(): boolean {
