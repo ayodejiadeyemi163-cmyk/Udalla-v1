@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
+import { ResumePrompt } from "@/components/onboarding/ResumePrompt";
 import { OrderStatusBadge } from "@/components/dashboard/StatusBadge";
 import { ArrowRight } from "@/components/ui/Marks";
 import { ORDER_STATUS_FLOW } from "@/lib/store/types";
@@ -32,6 +33,8 @@ export default async function DashboardPage() {
 
   return (
     <div className="space-y-8">
+      <ResumePrompt />
+
       <div className="grid gap-3 sm:grid-cols-3">
         <div className="card p-5">
           <p className="eyebrow">Open orders</p>

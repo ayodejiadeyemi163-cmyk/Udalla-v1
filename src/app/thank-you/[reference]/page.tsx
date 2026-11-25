@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { ClearOnboardingDraft } from "@/components/onboarding/ClearOnboardingDraft";
 import { OrderTimeline } from "@/components/site/OrderTimeline";
 import { ArrowRight, Stamp } from "@/components/ui/Marks";
 import { brand } from "@/config/brand";
@@ -35,6 +36,7 @@ export default async function ThankYouPage({
 
   return (
     <section className="bg-cream-100 surface-texture">
+      <ClearOnboardingDraft />
       <div className="wrap relative py-14 md:py-20">
         <div className="mx-auto max-w-2xl text-center">
           <div className="relative mx-auto h-24 w-24">

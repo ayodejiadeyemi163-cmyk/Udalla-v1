@@ -42,12 +42,6 @@ interface Db {
   emails: EmailLog[];
 }
 
-function iso(daysFromNow = 0): string {
-  const date = new Date();
-  date.setUTCDate(date.getUTCDate() + daysFromNow);
-  return date.toISOString();
-}
-
 export function referenceNumber(): string {
   const random = crypto.randomUUID().replace(/-/g, "").slice(0, 8).toUpperCase();
   return `UD-${random}`;
