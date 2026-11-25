@@ -1,14 +1,46 @@
 /** Environment helpers. Nothing here reads a secret value twice. */
 
+const LIVE_DOMAIN = "https://udalla.org";
+
+/**
+ * Demo mode is refused on the live domain. A preview may run with demo data;
+ * the public site may not.
+ *
+ * This reads the explicit environment variable only. It must never use
+ * siteUrl(), whose fallback is the live domain, or a preview without a site
+ * URL would be mistaken for production and would refuse demo mode.
+ */
+export function demoRefusedOnLiveDomain(): boolean {
+  return process.env.DEMO_MODE === "true" && explicitSiteUrl() === LIVE_DOMAIN;
+}
+
+/** The configured site URL, or undefined when the host did not set one. */
+function explicitSiteUrl(): string | undefined {
+  const value = process.env.NEXT_PUBLIC_SITE_URL;
+  if (!value) return undefined;
+  return value.replace(/\/+$/, "");
+}
+
 export function isDemoMode(): boolean {
+  if (demoRefusedOnLiveDomain()) return false;
   return process.env.DEMO_MODE === "true";
 }
 
-export function hasSupabaseConfig(): boolean {
-  return Boolean(
-    process.env.NEXT_PUBLIC_SUPABASE_URL &&
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+export function supabasePublicKey(): string | undefined {
+  return (
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
   );
+}
+
+export function supabaseSecretKey(): string | undefined {
+  return (
+    process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY
+  );
+}
+
+export function hasSupabaseConfig(): boolean {
+  return Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && supabasePublicKey());
 }
 
 export function isProduction(): boolean {
@@ -33,11 +65,11 @@ export function sessionSecret(): string {
 export function configurationError(): string | null {
   if (hasSupabaseConfig()) return null;
   if (isDemoMode()) return null;
-  return "Udalla is not connected to a data store yet. Set the Supabase keys or DEMO_MODE.";
+  return "not-configured";
 }
 
-export function paystackConfigured(): boolean {
-  return Boolean(process.env.PAYSTACK_SECRET_KEY);
+export function stripeConfigured(): boolean {
+  return Boolean(process.env.STRIPE_SECRET_KEY);
 }
 
 export function siteUrl(): string {
