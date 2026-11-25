@@ -36,6 +36,8 @@ export default async function OnboardingPage({
 }) {
   const params = await searchParams;
   const next = safeNextPath(params.next);
+  // Sign in returns here first, so the name step runs before the dashboard.
+  const signInNext = `/onboarding?next=${encodeURIComponent(next)}`;
   const user = await getSessionUser();
 
   if (user) {
@@ -126,7 +128,7 @@ export default async function OnboardingPage({
               Takes about a minute. No card needed.
             </p>
             <div className="mt-6">
-              <GoogleSignIn next={next} />
+              <GoogleSignIn next={signInNext} />
             </div>
 
             <div className="my-7 flex items-center gap-3">
@@ -146,7 +148,7 @@ export default async function OnboardingPage({
                 </p>
                 <form action={signInDemo} className="mt-3">
                   <input type="hidden" name="role" value="customer" />
-                  <input type="hidden" name="next" value={next} />
+                  <input type="hidden" name="next" value={signInNext} />
                   <button type="submit" className="btn btn-navy w-full">
                     Continue with demo data
                   </button>
