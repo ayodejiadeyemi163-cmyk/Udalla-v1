@@ -26,6 +26,15 @@ export function isDemoMode(): boolean {
   return process.env.DEMO_MODE === "true";
 }
 
+/**
+ * Preview sign in creates a customer session from an email address without
+ * sending mail. It is available only while demo mode is on, and demo mode is
+ * always refused on the live domain, so the live site keeps Supabase only.
+ */
+export function previewSignInAllowed(): boolean {
+  return isDemoMode();
+}
+
 export function supabasePublicKey(): string | undefined {
   return (
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||

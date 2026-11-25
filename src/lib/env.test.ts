@@ -32,6 +32,19 @@ describe("demo guard", () => {
     expect(configurationError()).toBeNull();
   });
 
+  it("allows demo mode on any address except the live domain", () => {
+    vi.stubEnv("DEMO_MODE", "true");
+    for (const address of [
+      "http://localhost:3000",
+      "https://udalla-v1-git-finish-pass.vercel.app",
+      "http://127.0.0.1:8787",
+    ]) {
+      vi.stubEnv("NEXT_PUBLIC_SITE_URL", address);
+      expect(demoRefusedOnLiveDomain()).toBe(false);
+      expect(isDemoMode()).toBe(true);
+    }
+  });
+
   it("allows demo mode when no site URL is set", () => {
     vi.stubEnv("DEMO_MODE", "true");
     delete process.env.NEXT_PUBLIC_SITE_URL;

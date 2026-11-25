@@ -4,9 +4,9 @@ import { redirect } from "next/navigation";
 
 import { GoogleSignIn } from "@/components/forms/GoogleSignIn";
 import { MagicLinkForm } from "@/components/forms/MagicLinkForm";
-import { signInDemo } from "@/app/actions/auth";
+import { previewSignIn } from "@/app/actions/auth";
 import { brand } from "@/config/brand";
-import { hasSupabaseConfig, isDemoMode } from "@/lib/env";
+import { hasSupabaseConfig, previewSignInAllowed } from "@/lib/env";
 import { getSessionUser } from "@/lib/session";
 import { safeNextPath } from "@/lib/security";
 
@@ -15,24 +15,6 @@ export const metadata: Metadata = {
   description: "Sign in to your Udalla dashboard.",
   robots: { index: false, follow: false },
 };
-
-const demoAccounts = [
-  {
-    role: "customer",
-    label: "Demo customer",
-    detail: "Two orders, one compliance matter and a calendar.",
-  },
-  {
-    role: "lawyer",
-    label: "Demo lawyer",
-    detail: "Only the matters assigned to this lawyer.",
-  },
-  {
-    role: "admin",
-    label: "Demo admin",
-    detail: "Every order, lead, price and setting.",
-  },
-] as const;
 
 export default async function LoginPage({
   searchParams,
@@ -85,30 +67,28 @@ export default async function LoginPage({
           </div>
           <MagicLinkForm disabled={!hasSupabaseConfig()} />
 
-          {isDemoMode() ? (
+          {previewSignInAllowed() ? (
             <div className="mt-8 border-t border-cream-300 pt-6">
-              <div className="mt-4 grid gap-2">
-                {demoAccounts.map((account) => (
-                  <form key={account.role} action={signInDemo}>
-                    <input type="hidden" name="role" value={account.role} />
-                    <input type="hidden" name="next" value={next} />
-                    <button
-                      type="submit"
-                      className="flex w-full items-center justify-between gap-4 rounded-[12px] border border-cream-300 bg-white/60 px-4 py-3 text-left transition hover:border-navy-900/50"
-                    >
-                      <span>
-                        <span className="block text-[13.5px] font-medium">{account.label}</span>
-                        <span className="mt-0.5 block text-[11.5px] text-slate-muted">
-                          {account.detail}
-                        </span>
-                      </span>
-                      <span aria-hidden="true" className="text-navy-900">
-                        &rarr;
-                      </span>
-                    </button>
-                  </form>
-                ))}
-              </div>
+              <p className="text-[12.5px] text-slate-muted">
+                This preview signs you in with an email address only. No mail is sent.
+              </p>
+              <form action={previewSignIn} className="mt-3">
+                <input type="hidden" name="next" value={next} />
+                <label className="label" htmlFor="preview-email">
+                  Email
+                </label>
+                <input
+                  id="preview-email"
+                  name="email"
+                  type="email"
+                  className="field"
+                  autoComplete="email"
+                  required
+                />
+                <button type="submit" className="btn btn-navy mt-3 w-full">
+                  Continue
+                </button>
+              </form>
             </div>
           ) : null}
 

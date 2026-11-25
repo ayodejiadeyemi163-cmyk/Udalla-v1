@@ -24,7 +24,7 @@ interface Store { /* src/lib/store/types.ts */ }
 ```
 
 - `src/lib/store/supabase.ts`: Postgres through Supabase. Written and shipped, activated automatically when `NEXT_PUBLIC_SUPABASE_URL` and a key exist. All privileged work uses the service role key on the server.
-- `src/lib/store/demo.ts`: in memory data, seeded on boot, used only when `DEMO_MODE=true`. Docker style restarts clear it.
+- `src/lib/store/demo.ts`: in memory store used only when `DEMO_MODE=true`. It starts empty, with product content only (guides, FAQs, settings). Docker style restarts clear it.
 - `src/lib/store/index.ts`: picks the adapter. Throws when neither is configured, and the root layout renders a configuration error instead of falling back to fake data.
 
 Adding a feature means adding a method to the interface and implementing it twice. The demo adapter is the reference behaviour.
@@ -81,7 +81,7 @@ Authorisation lives in `src/lib/access.ts` and is applied in pages, actions and 
 - Bucket is private. No public URL exists.
 - Upload: same origin check, rate limit, draft ownership check, magic byte validation (PDF, JPG, PNG, WEBP), 10 MB cap, UUID path, service role write.
 - Download: authenticated, ownership checked with `canAccessDocument`, a 60 second signed URL is created and returned as a redirect with `no-store`, and the access is appended to the audit log.
-- In demo mode uploads are refused with a clear message, because a preview must not accept real identity documents.
+- In preview mode uploads are refused with a clear message, because a preview must not accept real identity documents.
 
 ## Compliance and reminders
 

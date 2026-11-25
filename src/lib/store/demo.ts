@@ -1,5 +1,5 @@
 import { brand } from "@/config/brand";
-import { complianceServices, services } from "@/config/pricing";
+import { complianceServices } from "@/config/pricing";
 import { guides as seedGuides } from "@/content/guides";
 import type {
   AuditEntry,
@@ -42,24 +42,10 @@ interface Db {
   emails: EmailLog[];
 }
 
-export const DEMO_IDS = {
-  customer: "usr_demo_customer",
-  lawyer: "usr_demo_lawyer",
-  admin: "usr_demo_admin",
-  lawyerProfile: "law_demo_uk",
-  orderOpen: "ord_demo_open",
-  orderComplete: "ord_demo_complete",
-  matter: "mat_demo_1",
-} as const;
-
 function iso(daysFromNow = 0): string {
   const date = new Date();
   date.setUTCDate(date.getUTCDate() + daysFromNow);
   return date.toISOString();
-}
-
-function dateOnly(daysFromNow = 0): string {
-  return iso(daysFromNow).slice(0, 10);
 }
 
 export function referenceNumber(): string {
@@ -118,194 +104,14 @@ const homeFaqs: Faq[] = [
   },
 ];
 
-function seedOrders(): Order[] {
-  const uk = services.find((service) => service.slug === "private-limited-company");
-  const us = services.find((service) => service.slug === "delaware-llc");
-  if (!uk || !us) return [];
-
-  const standard = uk.packages[1];
-  const usStarter = us.packages[0];
-  if (!standard || !usStarter) return [];
-
-  const open: Order = {
-    id: DEMO_IDS.orderOpen,
-    reference: "UD-4F2A91C7",
-    userId: DEMO_IDS.customer,
-    guestEmail: "",
-    country: "united-kingdom",
-    service: "private-limited-company",
-    packageTier: "standard",
-    addOns: [],
-    currency: "GBP",
-    packagePrice: standard.price,
-    addOnsTotal: 0,
-    governmentFee: uk.governmentFee,
-    total: standard.price + uk.governmentFee,
-    status: "in-review",
-    timeline: [
-      { status: "received", at: iso(-6), note: "Payment received" },
-      { status: "in-review", at: iso(-4), note: "Documents checked by the filing team" },
-    ],
-    business: {
-      proposedNames: ["Northline Studio Ltd", "Northline Works Ltd", "Northline Creative Ltd"],
-      activity: "62012 Business and domestic software development",
-      address: "71 to 75 Shelton Street, London",
-      shareCapital: "100",
-      entityKind: "private-limited",
-    },
-    people: [
-      {
-        id: "person_1",
-        name: "Demo Customer",
-        email: "demo.customer@udalla.org",
-        role: "director",
-        ownership: 60,
-        address: "London",
-      },
-      {
-        id: "person_2",
-        name: "Demo Partner",
-        email: "demo.partner@udalla.org",
-        role: "shareholder",
-        ownership: 40,
-        address: "Manchester",
-      },
-    ],
-    documents: [],
-    consentAt: iso(-6),
-    payment: { provider: "test", reference: "TEST-4F2A91C7", paidAt: iso(-6) },
-    assignedLawyerId: DEMO_IDS.lawyer,
-    createdAt: iso(-6),
-    updatedAt: iso(-4),
-  };
-
-  const completed: Order = {
-    id: DEMO_IDS.orderComplete,
-    reference: "UD-8B31D0E4",
-    userId: DEMO_IDS.customer,
-    guestEmail: "",
-    country: "united-states",
-    service: "delaware-llc",
-    packageTier: "starter",
-    addOns: [],
-    currency: "USD",
-    packagePrice: usStarter.price,
-    addOnsTotal: 0,
-    governmentFee: us.governmentFee,
-    total: usStarter.price + us.governmentFee,
-    status: "completed",
-    timeline: [
-      { status: "received", at: iso(-120), note: "Payment received" },
-      { status: "in-review", at: iso(-119) },
-      { status: "name-check", at: iso(-118) },
-      { status: "filed", at: iso(-117) },
-      { status: "awaiting-registry", at: iso(-116) },
-      { status: "completed", at: iso(-114), note: "Certificate issued" },
-    ],
-    business: {
-      proposedNames: ["Harbor Labs LLC", "Harbor Works LLC", "Harbor Systems LLC"],
-      activity: "Software publishing",
-      address: "251 Little Falls Drive, Wilmington, Delaware",
-      shareCapital: "",
-      entityKind: "llc",
-    },
-    people: [
-      {
-        id: "person_3",
-        name: "Demo Customer",
-        email: "demo.customer@udalla.org",
-        role: "member",
-        ownership: 100,
-        address: "London",
-      },
-    ],
-    documents: [],
-    consentAt: iso(-120),
-    payment: { provider: "test", reference: "TEST-8B31D0E4", paidAt: iso(-120) },
-    assignedLawyerId: null,
-    createdAt: iso(-120),
-    updatedAt: iso(-114),
-  };
-
-  return [open, completed];
-}
-
-function seedMatters(): Matter[] {
-  const office = complianceServices.find((service) => service.slug === "uk-registered-office");
-  if (!office) return [];
-  return [
-    {
-      id: DEMO_IDS.matter,
-      reference: "UD-M-2C77A1",
-      userId: DEMO_IDS.customer,
-      serviceSlug: office.slug,
-      serviceName: office.name,
-      price: office.price ?? 0,
-      currency: "GBP",
-      detail:
-        "Registered office renewal for Northline Studio Ltd, 71 to 75 Shelton Street, London. Statutory mail continues to be forwarded.",
-      status: "assigned",
-      assignedLawyerId: DEMO_IDS.lawyer,
-      deadline: dateOnly(23),
-      timeline: [
-        { status: "received", at: iso(-2), note: "Request received" },
-        { status: "assigned", at: iso(-1), note: "Assigned to a partner lawyer" },
-      ],
-      createdAt: iso(-2),
-    },
-  ];
-}
-
 export function seedDb(): Db {
-  const orders = seedOrders();
   return {
-    users: [
-      {
-        id: DEMO_IDS.customer,
-        email: "demo.customer@udalla.org",
-        name: "Demo Customer",
-        role: "customer",
-        createdAt: iso(-140),
-      },
-      {
-        id: DEMO_IDS.lawyer,
-        email: "demo.lawyer@udalla.org",
-        name: "Demo Lawyer",
-        role: "lawyer",
-        createdAt: iso(-140),
-      },
-      {
-        id: DEMO_IDS.admin,
-        email: "demo.admin@udalla.org",
-        name: "Demo Admin",
-        role: "admin",
-        createdAt: iso(-140),
-      },
-    ],
+    users: [],
     drafts: [],
-    orders,
+    orders: [],
     documents: [],
-    matters: seedMatters(),
-    messages: [
-      {
-        id: "msg_1",
-        threadId: DEMO_IDS.orderOpen,
-        authorId: DEMO_IDS.customer,
-        authorName: "Demo Customer",
-        authorRole: "customer",
-        body: "The second shareholder address is a PO box. Is that acceptable for the Companies House filing?",
-        at: iso(-3),
-      },
-      {
-        id: "msg_2",
-        threadId: DEMO_IDS.orderOpen,
-        authorId: DEMO_IDS.admin,
-        authorName: "Udalla filing team",
-        authorRole: "admin",
-        body: "A street address is required. You can update it in the order details and we will resubmit the particulars.",
-        at: iso(-2),
-      },
-    ],
+    matters: [],
+    messages: [],
     lawyers: [],
     guides: seedGuides,
     faqs: homeFaqs,
@@ -315,26 +121,8 @@ export function seedDb(): Db {
     reviews: [],
     settings: defaultSettings(),
     priceChanges: [],
-    audit: [
-      {
-        id: "audit_seed",
-        actorId: "system",
-        action: "store.seeded",
-        target: "demo",
-        at: iso(),
-        meta: { mode: "demo" },
-      },
-    ],
-    emails: [
-      {
-        id: "email_seed",
-        to: "demo.customer@udalla.org",
-        subject: "Your Udalla order is in review",
-        body: "Your filing is being checked by the Udalla filing team. You can follow every stage in your dashboard.",
-        template: "order-status",
-        at: iso(-4),
-      },
-    ],
+    audit: [],
+    emails: [],
   };
 }
 
@@ -378,9 +166,19 @@ export function importDemoState(json: string): void {
     }
   }
   const state = merged as unknown as Db;
-  if (Array.isArray(state.lawyers)) {
-    state.lawyers = state.lawyers.filter((lawyer) => !lawyer.id.startsWith("law_demo"));
-  }
+  // Stored state written by an older preview may contain seeded demo records.
+  // Those never come back: only real entries a visitor made are kept.
+  state.users = state.users.filter(
+    (user) => !user.id.startsWith("usr_demo") && !user.email.endsWith("@udalla.org"),
+  );
+  state.lawyers = state.lawyers.filter((lawyer) => !lawyer.id.startsWith("law_demo"));
+  state.orders = state.orders.filter((order) => !order.id.startsWith("ord_demo"));
+  state.matters = state.matters.filter((matter) => !matter.id.startsWith("mat_demo"));
+  state.messages = state.messages.filter((message) => !message.id.startsWith("msg_demo") && !message.id.startsWith("msg_"));
+  state.emails = state.emails.filter((email) => email.id !== "email_seed");
+  state.audit = state.audit.filter((entry) => entry.id !== "audit_seed");
+  state.reviews = state.reviews.filter((review) => !review.id.startsWith("rev_demo"));
+  state.priceChanges = state.priceChanges.filter((change) => !change.id.startsWith("price_demo"));
   globalStore.__udallaDemoDb = state;
 }
 

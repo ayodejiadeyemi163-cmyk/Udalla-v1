@@ -34,13 +34,6 @@ insert into public.faqs (id, question, answer, sort_order) values
    'Before the filing is submitted, yes. Send a message from your dashboard and the team will update the order. After submission, changes depend on the registry and may attract a new government fee.', 6)
 on conflict (id) do nothing;
 
-insert into public.lawyers (id, display_name, jurisdiction, practice_areas, years, photo_url, show_name, show_photo, approved) values
-  ('law_seed_uk', 'Partner lawyer, United Kingdom', 'United Kingdom',
-   '["Confirmation statements", "Company secretarial", "Regulatory filings"]'::jsonb, 9, '', false, false, true),
-  ('law_seed_us', 'Partner lawyer, United States', 'United States',
-   '["Annual reports", "State compliance", "Registered agent matters"]'::jsonb, 11, '', false, false, true)
-on conflict (id) do nothing;
-
 insert into public.guides (slug, title, excerpt, country, reading_minutes, published_at, body) values
   ('register-a-uk-limited-company', 'Registering a UK limited company from abroad',
    'Directors, shareholders, people with significant control and the registered office rule, explained without the jargon.',

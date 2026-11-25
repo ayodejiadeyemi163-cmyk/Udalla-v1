@@ -4,42 +4,70 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
-import { siteUrl } from "@/lib/env";
-import { isDemoMode } from "@/lib/env";
+import { previewSignInAllowed, siteUrl } from "@/lib/env";
 import { clearSessionCookie, getSessionUser, setSessionCookie } from "@/lib/session";
 import { getStore } from "@/lib/store";
-import { DEMO_IDS } from "@/lib/store/demo";
+import { previewCustomer, previewSignInRefused } from "@/lib/preview-signin";
+import type { User } from "@/lib/store/types";
 import { clientKey } from "@/lib/rate-limit";
 import { checkRateLimitShared } from "@/lib/rate-limit-db";
 import { safeNextPath } from "@/lib/security";
 import { supabaseAuth } from "@/lib/supabase-auth";
 import type { FormState } from "@/lib/form-state";
 
-const DEMO_BY_ROLE = {
-  customer: { id: DEMO_IDS.customer, email: "demo.customer@udalla.org" },
-  lawyer: { id: DEMO_IDS.lawyer, email: "demo.lawyer@udalla.org" },
-  admin: { id: DEMO_IDS.admin, email: "demo.admin@udalla.org" },
-} as const;
+/**
+ * Preview sign in. It reads an email address and creates a customer session
+ * without sending mail. The role is fixed in code and the form cannot change
+ * it, so a preview can never mint an admin or a lawyer. Admin and lawyer roles
+ * come only from Supabase. Demo mode is refused on the live domain, so this is
+ * closed there by isDemoMode().
+ */
+export async function previewSignIn(formData: FormData): Promise<void> {
+  const next = safeNextPath(String(formData.get("next") ?? ""));
 
-export async function signInDemo(formData: FormData): Promise<void> {
-  if (!isDemoMode()) {
-    redirect("/login?error=" + encodeURIComponent("Demo sign in is disabled."));
+  if (!previewSignInAllowed()) {
+    redirect("/login?error=" + encodeURIComponent("Sign in is unavailable here."));
   }
 
-  const role = String(formData.get("role") ?? "customer");
-  if (!(role in DEMO_BY_ROLE)) {
-    redirect("/login?error=" + encodeURIComponent("Unknown account."));
+  const requestHeaders = await headers();
+  const limit = await checkRateLimitShared(clientKey(requestHeaders, "preview-sign-in"), {
+    limit: 5,
+    windowMs: 60_000,
+  });
+  if (!limit.ok) {
+    redirect(
+      "/login?error=" + encodeURIComponent("Too many attempts. Try again shortly."),
+    );
   }
 
-  const account = DEMO_BY_ROLE[role as keyof typeof DEMO_BY_ROLE];
+  const parsed = z
+    .string()
+    .trim()
+    .toLowerCase()
+    .email("Enter a valid email address.")
+    .max(160)
+    .safeParse(formData.get("email"));
+
+  if (!parsed.success) {
+    redirect("/login?error=" + encodeURIComponent("Enter a valid email address."));
+  }
+
   const store = getStore();
-  const user = await store.getUserByEmail(account.email);
-  if (!user) {
-    redirect("/login?error=" + encodeURIComponent("Demo account is not available."));
+  const existing = await store.getUserByEmail(parsed.data);
+
+  // An address that already belongs to an admin or a lawyer is never handed a
+  // session by this route.
+  if (previewSignInRefused(existing?.role ?? null)) {
+    redirect("/login?error=" + encodeURIComponent("This address cannot sign in here."));
   }
+
+  const user: User =
+    existing ??
+    (await store.upsertUser(
+      previewCustomer(parsed.data, `usr_preview_${crypto.randomUUID()}`),
+    ));
 
   await setSessionCookie(user.id);
-  const next = safeNextPath(String(formData.get("next") ?? ""));
   redirect(next);
 }
 

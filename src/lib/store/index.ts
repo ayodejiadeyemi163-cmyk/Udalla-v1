@@ -13,5 +13,5 @@ export function getStore(): Store {
   );
 }
 
-export { DEMO_IDS, resetDemoStore } from "./demo";
+export { resetDemoStore } from "./demo";
 export type * from "./types";

@@ -19,7 +19,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000. With no Supabase keys and `DEMO_MODE=false` the app shows a configuration screen instead of falling back to demo data. Set `DEMO_MODE=true` for the preview with demo accounts and sample orders.
+Open http://localhost:3000. With no Supabase keys and `DEMO_MODE=false` the app shows a configuration screen instead of falling back to demo data. Set `DEMO_MODE=true` for a preview that signs in with an email address only. A preview starts with no orders, no customers and no sample records.
 
 ## Environment
 
@@ -28,14 +28,14 @@ See `.env.example` for every variable. Key values:
 | Variable | Purpose |
 | --- | --- |
 | `NEXT_PUBLIC_SITE_URL` | Public origin for canonical URLs, sitemap and robots |
-| `DEMO_MODE` | `true` enables the demo store and demo sign in |
+| `DEMO_MODE` | `true` enables the preview store and preview sign in (never on the live domain) |
 | `SESSION_SECRET` | Signs session cookies (`openssl rand -hex 32`) |
 | `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase public key (fallback: `NEXT_PUBLIC_SUPABASE_ANON_KEY`) |
 | `SUPABASE_SECRET_KEY` | Server key (fallback: `SUPABASE_SERVICE_ROLE_KEY`) |
 | `STRIPE_SECRET_KEY` | Live Stripe payments (absent uses the test payment path) |
 | `STRIPE_WEBHOOK_SECRET` | Verifies the Stripe webhook signature |
-| `RESEND_API_KEY` | Transactional email (absent logs to the demo outbox) |
+| `RESEND_API_KEY` | Transactional email (absent logs to the outbox) |
 | `CRON_SECRET` | Bearer token for the reminder endpoint |
 
 ## Supabase
@@ -63,12 +63,12 @@ npm run crawl http://localhost:3000
 ## Project notes
 
 - Prices, government fees and contact details live in `src/config/pricing.ts` and `src/config/brand.ts`. Admin overrides are applied in `src/lib/catalog.ts`.
-- The data store is behind a single interface in `src/lib/store`. `getStore()` returns the Supabase adapter when configured, or the demo adapter when `DEMO_MODE=true`.
+- The data store is behind a single interface in `src/lib/store`. `getStore()` returns the Supabase adapter when configured, or the in-memory preview adapter when `DEMO_MODE=true`. The preview adapter starts empty: it holds only what a visitor enters.
 - Wording: no em dashes, no emoji, real apostrophes, short sentences. `Udalla Global Concepts is not a law firm and does not provide legal advice.` Filings are prepared and submitted by Udalla's filing team. Licensed partner lawyers handle regulatory compliance.
 
 ## Known gaps
 
-- Demo mode stores preview data in memory or the preview D1 state; it is not a durable production record.
+- Preview mode stores data in memory or the preview D1 state; it is not a durable production record.
 - `sessionStorage` is used for client convenience; server-side state remains authoritative.
 - Payment and email integrations are wired behind providers but need production credentials and webhook verification in the target environment.
 - Live registry filing, document review and lawyer assignment are operational workflows; the app tracks and surfaces them but does not replace them.

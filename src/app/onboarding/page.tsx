@@ -3,8 +3,8 @@ import Link from "next/link";
 
 import { GoogleSignIn } from "@/components/forms/GoogleSignIn";
 import { MagicLinkForm } from "@/components/forms/MagicLinkForm";
-import { saveOnboardingName, signInDemo } from "@/app/actions/auth";
-import { hasSupabaseConfig, isDemoMode } from "@/lib/env";
+import { previewSignIn, saveOnboardingName } from "@/app/actions/auth";
+import { hasSupabaseConfig, previewSignInAllowed } from "@/lib/env";
 import { getSessionUser } from "@/lib/session";
 import { safeNextPath } from "@/lib/security";
 
@@ -141,16 +141,26 @@ export default async function OnboardingPage({
 
             <MagicLinkForm disabled={!hasSupabaseConfig()} />
 
-            {isDemoMode() ? (
+            {previewSignInAllowed() ? (
               <div className="mt-8 border-t border-cream-300 pt-6">
                 <p className="text-[12.5px] text-slate-muted">
-                  This preview runs on demo data. Continue as the demo customer.
+                  Preview sign in takes an email address only. No mail is sent.
                 </p>
-                <form action={signInDemo} className="mt-3">
-                  <input type="hidden" name="role" value="customer" />
+                <form action={previewSignIn} className="mt-3">
                   <input type="hidden" name="next" value={signInNext} />
-                  <button type="submit" className="btn btn-navy w-full">
-                    Continue with demo data
+                  <label className="label" htmlFor="preview-email">
+                    Email
+                  </label>
+                  <input
+                    id="preview-email"
+                    name="email"
+                    type="email"
+                    className="field"
+                    autoComplete="email"
+                    required
+                  />
+                  <button type="submit" className="btn btn-navy mt-3 w-full">
+                    Continue
                   </button>
                 </form>
               </div>
