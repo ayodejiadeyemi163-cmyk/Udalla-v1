@@ -6,28 +6,6 @@ import type { Guide } from "@/lib/store/types";
  */
 export const guides: Guide[] = [
   {
-    slug: "register-a-business-name-in-nigeria",
-    title: "How to register a business name in Nigeria",
-    excerpt:
-      "The name search, the particulars the CAC asks for, and the mistakes that send applications back.",
-    country: "nigeria",
-    readingMinutes: 5,
-    publishedAt: "2026-01-12",
-    body: [
-      "A business name is the lightest way to trade under a name in Nigeria. It suits a sole trader, a partnership or a side business that is not ready for a limited company. The Corporate Affairs Commission registers it, and the certificate arrives with a status report.",
-      "## Start with three names",
-      "The CAC rejects names that are already taken, too close to an existing name, or restricted. Give three options in order of preference. A descriptive name such as a place plus an activity is usually easier to clear than an invented word that sounds like an existing brand.",
-      "## The particulars you need",
-      "Have these ready before you start: the nature of business, a Nigerian address for the business, and the details of every owner. If you trade under your own name, the owner is you. If two people own it, both appear on the certificate.",
-      "## What the filing team does",
-      "Your filing is prepared and submitted by Udalla's filing team. They run the name search, prepare the registration particulars, file with the CAC and pay the government fee at cost. Licensed partner lawyers handle regulatory compliance if a question comes up later.",
-      "## Common reasons applications stall",
-      "Most delays come from a name that cannot be approved, an address that does not match the supporting document, or an owner whose name is spelled differently across documents. Fix those before filing and the application usually moves in one pass.",
-      "## After the certificate",
-      "A business name must file annual returns, and most owners need a tax identification number to open a bank account. Both are on the compliance page, and both can be added to the same order.",
-    ],
-  },
-  {
     slug: "register-a-uk-limited-company",
     title: "Registering a UK limited company from abroad",
     excerpt:

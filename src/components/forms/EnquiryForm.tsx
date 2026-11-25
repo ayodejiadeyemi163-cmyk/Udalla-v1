@@ -14,10 +14,10 @@ const projectTypes = [
 ];
 
 const budgets = [
-  "Under ₦100,000",
-  "₦100,000 to ₦300,000",
-  "₦300,000 to ₦1,000,000",
-  "Above ₦1,000,000",
+  "Under £500",
+  "£500 to £1,500",
+  "£1,500 to £5,000",
+  "Above £5,000",
   "Not sure yet",
 ];
 

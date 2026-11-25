@@ -12,20 +12,19 @@ import { formatMoney } from "@/lib/money";
 import { getStore } from "@/lib/store";
 
 export const metadata: Metadata = {
-  title: { absolute: "Business registration in Nigeria, the UK and the US | Udalla" },
+  title: { absolute: "Business registration in the UK and the US | Udalla" },
   description:
-    "Register a business name, limited company or LLC in Nigeria, the UK or the US. Fixed service fees and government fees shown before you pay.",
+    "Register a UK limited company or a US LLC. Fixed service fees and government fees shown before you pay.",
   alternates:
     process.env.NODE_ENV === "production" ? { canonical: "/" } : undefined,
 };
 
 const HERO_COUNTRIES: {
   slug: CountrySlug;
-  mark: "ng" | "uk" | "us";
+  mark: "uk" | "us";
   registry: string;
   fromLabel: string;
 }[] = [
-  { slug: "nigeria", mark: "ng", registry: "CAC", fromLabel: "Business Name from ₦35,000" },
   {
     slug: "united-kingdom",
     mark: "uk",
@@ -41,24 +40,6 @@ const HERO_COUNTRIES: {
 ];
 
 const REGISTER_TILES = [
-  {
-    slug: "business-name",
-    country: "nigeria" as const,
-    name: "Business Name",
-    label: "Small trades and sole traders",
-  },
-  {
-    slug: "limited-company",
-    country: "nigeria" as const,
-    name: "Limited Company",
-    label: "Growing companies",
-  },
-  {
-    slug: "ngo",
-    country: "nigeria" as const,
-    name: "NGO and Incorporated Trustees",
-    label: "Foundations and associations",
-  },
   {
     slug: "private-limited-company",
     country: "united-kingdom" as const,
@@ -100,8 +81,7 @@ const HOME_QUESTIONS = [
   },
   {
     question: "Can I register from abroad?",
-    answer:
-      "UK and US yes. Nigeria needs a Nigerian address and ID for every owner.",
+    answer: "Yes. The UK and US filings are completed online.",
   },
 ];
 
@@ -118,7 +98,7 @@ export default async function HomePage({
 
   const selectedCountry: CountrySlug = isCountrySlug(params.country)
     ? params.country
-    : "nigeria";
+    : "united-kingdom";
 
   const formCountries = countries.map((entry) => ({
     slug: entry.slug,
@@ -129,9 +109,6 @@ export default async function HomePage({
   }));
 
   const featuredService =
-    catalog.services.find(
-      (service) => service.country === selectedCountry && service.slug === "limited-company",
-    ) ??
     catalog.services.find(
       (service) => service.country === selectedCountry && service.slug === "private-limited-company",
     ) ??
@@ -146,15 +123,15 @@ export default async function HomePage({
         <div className="wrap grid items-center gap-14 py-14 md:py-20 lg:grid-cols-12 lg:gap-10">
           <div className="lg:col-span-7">
             <h1 className="display text-[clamp(2.7rem,2rem+4.4vw,5.1rem)]">
-              Register your business in Nigeria, the UK or the US.
+              Register your business in the UK or the US.
             </h1>
             <p className="mt-6 max-w-xl text-[17px] leading-relaxed text-navy-950/75">
-              Business names from ₦35,000. UK companies from £49. US LLCs from $49. Plus government fees.
+              UK companies from £49. US LLCs from $49. Plus government fees.
             </p>
 
             <StartForm countries={formCountries} selectedCountry={selectedCountry} />
             <p className="mt-4 text-[13px] text-slate-muted">
-              Filed with CAC, Companies House, Delaware and Wyoming.
+              Filed with Companies House, Delaware and Wyoming.
             </p>
           </div>
 
@@ -200,7 +177,7 @@ export default async function HomePage({
                 (item) => item.country === tile.country && item.slug === tile.slug,
               );
               const price = service?.packages[0]?.price ?? 0;
-              const currency = service?.currency ?? "NGN";
+              const currency = service?.currency ?? "USD";
               return (
                 <Link
                   key={tile.slug}
@@ -240,12 +217,12 @@ export default async function HomePage({
           </p>
           <ul className="mt-6 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {[
-              { href: "/compliance/annual-returns", label: "Annual returns" },
-              { href: "/compliance/beneficial-ownership", label: "Beneficial ownership filing" },
-              { href: "/compliance/tax-id", label: "Tax ID" },
-              { href: "/compliance/us-registered-agent", label: "Registered agent or office" },
               { href: "/compliance/confirmation-statement", label: "UK confirmation statement" },
               { href: "/compliance/us-annual-report", label: "US annual report" },
+              { href: "/compliance/us-registered-agent", label: "US registered agent" },
+              { href: "/compliance/uk-registered-office", label: "UK registered office" },
+              { href: "/compliance/uk-utr", label: "UK UTR" },
+              { href: "/compliance/us-ein", label: "US EIN" },
             ].map((link) => (
               <li key={link.href}>
                 <Link href={link.href} className="link-quiet text-[15px]">
@@ -261,7 +238,7 @@ export default async function HomePage({
         <div className="wrap py-16 md:py-24">
           <h2 className="display text-[clamp(2rem,1.5rem+2.2vw,3.4rem)]">Websites</h2>
           <p className="mt-4 text-[16px] text-navy-950/80">
-            Starter sites from ₦70,000. Online stores from ₦250,000.
+            Starter sites from $250. Online stores from $800.
           </p>
           <Link href="/contact?type=website" className="btn btn-outline mt-6">
             Speak to our developer

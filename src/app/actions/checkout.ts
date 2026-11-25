@@ -9,7 +9,7 @@ import { priceSelection } from "@/lib/checkout";
 import { loadDraftForVisitor } from "@/lib/draft";
 import { siteUrl } from "@/lib/env";
 import { sendEmail } from "@/lib/mail";
-import { initialisePaystack, paystackEnabled } from "@/lib/payments";
+import { initialiseStripeCheckout, stripeEnabled } from "@/lib/payments";
 import { recordAudit } from "@/lib/audit";
 import { getSessionUser } from "@/lib/session";
 import { getStore } from "@/lib/store";
@@ -268,22 +268,19 @@ export async function payWithTestGateway(formData: FormData): Promise<void> {
   redirect(`/thank-you/${order.reference}`);
 }
 
-export async function payWithPaystack(formData: FormData): Promise<void> {
+export async function payWithStripe(formData: FormData): Promise<void> {
   const draftId = String(formData.get("draftId") ?? "");
   const { draft, service } = await context(draftId);
 
   if (!draft.consent) {
     redirect(stepUrl(draft, 5, "Confirm the consent step before paying."));
   }
-  if (!paystackEnabled()) {
-    redirect(stepUrl(draft, 6, "Paystack keys are not configured."));
-  }
-  if (service.currency !== "NGN") {
-    redirect(stepUrl(draft, 6, "Paystack handles naira payments only."));
+  if (!stripeEnabled()) {
+    redirect(stepUrl(draft, 6, "Stripe keys are not configured."));
   }
 
-  const order = await buildOrder(draft, "paystack");
-  const init = await initialisePaystack({
+  const order = await buildOrder(draft, "stripe");
+  const init = await initialiseStripeCheckout({
     email: draft.contactEmail,
     amount: order.total,
     currency: service.currency,
@@ -299,7 +296,7 @@ export async function payWithPaystack(formData: FormData): Promise<void> {
     actorId: draft.userId ?? draft.visitorId,
     action: "payment.initialised",
     target: order.id,
-    meta: { provider: "paystack", reference: order.reference },
+    meta: { provider: "stripe", reference: order.reference },
   });
 
   redirect(init.redirectUrl);

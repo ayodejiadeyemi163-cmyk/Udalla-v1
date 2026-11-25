@@ -46,8 +46,8 @@ export function configurationError(): string | null {
   return "Udalla is not connected to a data store yet. Set the Supabase keys or DEMO_MODE.";
 }
 
-export function paystackConfigured(): boolean {
-  return Boolean(process.env.PAYSTACK_SECRET_KEY);
+export function stripeConfigured(): boolean {
+  return Boolean(process.env.STRIPE_SECRET_KEY);
 }
 
 export function siteUrl(): string {

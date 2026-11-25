@@ -43,7 +43,7 @@ export const DEMO_IDS = {
   customer: "usr_demo_customer",
   lawyer: "usr_demo_lawyer",
   admin: "usr_demo_admin",
-  lawyerProfile: "law_demo_ng",
+  lawyerProfile: "law_demo_uk",
   orderOpen: "ord_demo_open",
   orderComplete: "ord_demo_complete",
   matter: "mat_demo_1",
@@ -110,44 +110,44 @@ const homeFaqs: Faq[] = [
     id: "faq_5",
     question: "Can I register from abroad?",
     answer:
-      "UK and US yes. Nigeria needs a Nigerian address and ID for every owner.",
+      "Yes. The UK and US filings are completed online.",
     sortOrder: 5,
   },
 ];
 
 function seedOrders(): Order[] {
-  const ngCompany = services.find((service) => service.slug === "limited-company");
   const uk = services.find((service) => service.slug === "private-limited-company");
-  if (!ngCompany || !uk) return [];
+  const us = services.find((service) => service.slug === "delaware-llc");
+  if (!uk || !us) return [];
 
-  const standard = ngCompany.packages[1];
-  const ukStarter = uk.packages[0];
-  if (!standard || !ukStarter) return [];
+  const standard = uk.packages[1];
+  const usStarter = us.packages[0];
+  if (!standard || !usStarter) return [];
 
   const open: Order = {
     id: DEMO_IDS.orderOpen,
     reference: "UD-4F2A91C7",
     userId: DEMO_IDS.customer,
     guestEmail: "",
-    country: "nigeria",
-    service: "limited-company",
+    country: "united-kingdom",
+    service: "private-limited-company",
     packageTier: "standard",
     addOns: [],
-    currency: "NGN",
+    currency: "GBP",
     packagePrice: standard.price,
     addOnsTotal: 0,
-    governmentFee: ngCompany.governmentFee,
-    total: standard.price + ngCompany.governmentFee,
+    governmentFee: uk.governmentFee,
+    total: standard.price + uk.governmentFee,
     status: "in-review",
     timeline: [
       { status: "received", at: iso(-6), note: "Payment received" },
       { status: "in-review", at: iso(-4), note: "Documents checked by the filing team" },
     ],
     business: {
-      proposedNames: ["Lagos Field Studio Ltd", "Field Studio Lagos Ltd", "Fieldwork Studio Ltd"],
-      activity: "Brand and product design services",
-      address: "12 Adeola Odeku Street, Victoria Island, Lagos",
-      shareCapital: "1000000",
+      proposedNames: ["Northline Studio Ltd", "Northline Works Ltd", "Northline Creative Ltd"],
+      activity: "62012 Business and domestic software development",
+      address: "71 to 75 Shelton Street, London",
+      shareCapital: "100",
       entityKind: "private-limited",
     },
     people: [
@@ -157,7 +157,7 @@ function seedOrders(): Order[] {
         email: "demo.customer@udalla.org",
         role: "director",
         ownership: 60,
-        address: "Lagos",
+        address: "London",
       },
       {
         id: "person_2",
@@ -165,7 +165,7 @@ function seedOrders(): Order[] {
         email: "demo.partner@udalla.org",
         role: "shareholder",
         ownership: 40,
-        address: "Abuja",
+        address: "Manchester",
       },
     ],
     documents: [],
@@ -181,15 +181,15 @@ function seedOrders(): Order[] {
     reference: "UD-8B31D0E4",
     userId: DEMO_IDS.customer,
     guestEmail: "",
-    country: "united-kingdom",
-    service: "private-limited-company",
+    country: "united-states",
+    service: "delaware-llc",
     packageTier: "starter",
     addOns: [],
-    currency: "GBP",
-    packagePrice: ukStarter.price,
+    currency: "USD",
+    packagePrice: usStarter.price,
     addOnsTotal: 0,
-    governmentFee: uk.governmentFee,
-    total: ukStarter.price + uk.governmentFee,
+    governmentFee: us.governmentFee,
+    total: usStarter.price + us.governmentFee,
     status: "completed",
     timeline: [
       { status: "received", at: iso(-120), note: "Payment received" },
@@ -200,18 +200,18 @@ function seedOrders(): Order[] {
       { status: "completed", at: iso(-114), note: "Certificate issued" },
     ],
     business: {
-      proposedNames: ["Northline Studio Ltd", "Northline Works Ltd", "Northline Creative Ltd"],
-      activity: "62012 Business and domestic software development",
-      address: "71 to 75 Shelton Street, London",
-      shareCapital: "100",
-      entityKind: "private-limited",
+      proposedNames: ["Harbor Labs LLC", "Harbor Works LLC", "Harbor Systems LLC"],
+      activity: "Software publishing",
+      address: "251 Little Falls Drive, Wilmington, Delaware",
+      shareCapital: "",
+      entityKind: "llc",
     },
     people: [
       {
         id: "person_3",
         name: "Demo Customer",
         email: "demo.customer@udalla.org",
-        role: "director",
+        role: "member",
         ownership: 100,
         address: "London",
       },
@@ -228,17 +228,19 @@ function seedOrders(): Order[] {
 }
 
 function seedMatters(): Matter[] {
+  const office = complianceServices.find((service) => service.slug === "uk-registered-office");
+  if (!office) return [];
   return [
     {
       id: DEMO_IDS.matter,
       reference: "UD-M-2C77A1",
       userId: DEMO_IDS.customer,
-      serviceSlug: "annual-returns",
-      serviceName: "Nigeria annual returns",
-      price: 30000,
-      currency: "NGN",
+      serviceSlug: office.slug,
+      serviceName: office.name,
+      price: office.price ?? 0,
+      currency: "GBP",
       detail:
-        "Annual returns for Field Studio Ltd, financial year ending 31 December. All particulars unchanged.",
+        "Registered office renewal for Northline Studio Ltd, 71 to 75 Shelton Street, London. Statutory mail continues to be forwarded.",
       status: "assigned",
       assignedLawyerId: DEMO_IDS.lawyer,
       deadline: dateOnly(23),
@@ -288,7 +290,7 @@ export function seedDb(): Db {
         authorId: DEMO_IDS.customer,
         authorName: "Demo Customer",
         authorRole: "customer",
-        body: "The second shareholder address is a PO box. Is that acceptable for the CAC filing?",
+        body: "The second shareholder address is a PO box. Is that acceptable for the Companies House filing?",
         at: iso(-3),
       },
       {

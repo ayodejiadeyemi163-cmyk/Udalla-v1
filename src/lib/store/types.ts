@@ -85,7 +85,7 @@ export interface DocumentRecord {
 }
 
 export interface Payment {
-  provider: "test" | "paystack" | "second-gateway";
+  provider: "test" | "stripe" | "second-gateway";
   reference: string;
   paidAt: string;
 }

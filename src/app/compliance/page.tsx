@@ -13,7 +13,7 @@ import { formatMoney } from "@/lib/money";
 export const metadata: Metadata = {
   title: "Compliance",
   description:
-    "Annual returns, beneficial ownership filings, tax IDs, confirmation statements and registered agent renewals for Nigeria, the UK and the US.",
+    "Confirmation statements, annual reports, tax IDs and registered agent renewals for the UK and the US.",
   alternates: process.env.NODE_ENV === "production" ? { canonical: "/compliance" } : undefined,
 };
 

@@ -43,27 +43,27 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   metadataBase: new URL(brand.siteUrl),
   title: {
-    default: "Udalla: business registration in Nigeria, the UK and the US",
+    default: "Udalla: business registration in the UK and the US",
     template: `%s | ${brand.name}`,
   },
   description:
-    "Guided business registration and compliance in Nigeria, the United Kingdom and the United States. Prices shown up front, filings tracked in your dashboard.",
+    "Guided business registration and compliance in the United Kingdom and the United States. Prices shown up front, filings tracked in your dashboard.",
   applicationName: brand.name,
   authors: [{ name: brand.legalName }],
   openGraph: {
     type: "website",
-    locale: "en_NG",
+    locale: "en_US",
     siteName: brand.name,
     url: brand.siteUrl,
-    title: "Udalla: business registration in Nigeria, the UK and the US",
+    title: "Udalla: business registration in the UK and the US",
     description:
-      "Register a business name, a limited company or an LLC. Stay compliant with reminders and filings handled by licensed partner lawyers.",
+      "Register a UK company or a US LLC. Stay compliant with reminders and filings handled by licensed partner lawyers.",
   },
   twitter: {
     card: "summary_large_image",
     title: "Udalla: business registration and compliance",
     description:
-      "Guided filing in three countries, with fixed prices and a dashboard that tracks every stage.",
+      "Guided filing in the UK and the US, with fixed prices and a dashboard that tracks every stage.",
   },
   robots: { index: true, follow: true },
   formatDetection: { telephone: false },

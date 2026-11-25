@@ -1,13 +1,12 @@
 import type { CurrencyCode } from "@/config/pricing";
 
 const locales: Record<CurrencyCode, string> = {
-  NGN: "en-NG",
   GBP: "en-GB",
   USD: "en-US",
 };
 
 /**
- * Formats money with a symbol only. Body copy must never show NGN, GBP or USD.
+ * Formats money with a symbol only. Body copy must never show GBP or USD.
  */
 export function formatMoney(amount: number, currency: CurrencyCode): string {
   return new Intl.NumberFormat(locales[currency], {

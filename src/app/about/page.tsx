@@ -12,7 +12,7 @@ import { contactFrom, getCatalog } from "@/lib/catalog";
 export const metadata: Metadata = {
   title: "About",
   description:
-    "Udalla is a business registration and compliance platform for founders in Nigeria, the United Kingdom and the United States.",
+    "Udalla is a business registration and compliance platform for founders in the United Kingdom and the United States.",
   alternates: process.env.NODE_ENV === "production" ? { canonical: "/about" } : undefined,
 };
 
@@ -25,7 +25,7 @@ export default async function AboutPage() {
       <PageHero
         eyebrow="About"
         title="Registration should feel like a checklist."
-        intro={`${brand.legalName} runs filings in Nigeria, the UK and the US.`}
+        intro={`${brand.legalName} runs filings in the UK and the US.`}
       />
 
       <section className="bg-cream-50">
@@ -71,7 +71,7 @@ export default async function AboutPage() {
 
                 <h2>Where we work</h2>
                 <p>
-                  Nigeria, the United Kingdom and the United States, with a partner lawyer
+                  The United Kingdom and the United States, with a partner lawyer
                   available in each. Prices are quoted in the local currency so there is no
                   conversion surprise at checkout.
                 </p>

@@ -1,31 +1,51 @@
 import { describe, expect, it } from "vitest";
 
+import { countries } from "@/config/countries";
 import { services, websiteTiers } from "@/config/pricing";
+import { priceSelection } from "@/lib/checkout";
 
 describe("pricing config", () => {
-  it("computes package totals as service fee plus government fee", () => {
-    const service = services.find((entry) => entry.slug === "limited-company");
-    expect(service).toBeDefined();
-    if (!service) return;
-    for (const pack of service.packages) {
-      expect(pack.price + service.governmentFee).toBe(pack.price + 20000);
+  it("recomputes each package total as package plus government fee", () => {
+    for (const service of services) {
+      for (const pack of service.packages) {
+        const totals = priceSelection(service, pack.tier, []);
+        expect(totals.packagePrice).toBe(pack.price);
+        expect(totals.governmentFee).toBe(
+          service.governmentFeeWaived ? 0 : service.governmentFee,
+        );
+        expect(totals.total).toBe(totals.packagePrice + totals.addOnsTotal + totals.governmentFee);
+      }
     }
   });
 
-  it("keeps government fee flags consistent", () => {
+  it("adds every add-on price to the total", () => {
+    for (const service of services) {
+      if (service.addOns.length === 0) continue;
+      const slugs = service.addOns.map((addOn) => addOn.slug);
+      const first = service.packages[0];
+      if (!first) continue;
+      const totals = priceSelection(service, first.tier, slugs);
+      const expected = service.addOns.reduce((sum, addOn) => sum + addOn.price, 0);
+      expect(totals.addOnsTotal).toBe(expected);
+    }
+  });
+
+  it("keeps government fees non-negative and in the right currency", () => {
     for (const service of services) {
       expect(service.governmentFee).toBeGreaterThanOrEqual(0);
-      if (service.governmentFeeWaived) {
-        expect(service.governmentFee).toBeGreaterThanOrEqual(0);
-      }
-      expect(typeof service.governmentFeeFrom).toBe("boolean");
+      expect(["GBP", "USD"]).toContain(service.currency);
+    }
+    for (const country of countries) {
+      expect(["GBP", "USD"]).toContain(country.currency);
     }
   });
 
-  it("includes website starter and online store starting prices", () => {
+  it("prices the website tiers in dollars", () => {
     const starter = websiteTiers.find((tier) => tier.slug === "starter-site");
     const store = websiteTiers.find((tier) => tier.slug === "online-store");
-    expect(starter?.from).toBe(70000);
-    expect(store?.from).toBe(250000);
+    expect(starter?.from).toBe(250);
+    expect(store?.from).toBe(800);
+    expect(starter?.currency).toBe("USD");
+    expect(store?.currency).toBe("USD");
   });
 });

@@ -14,7 +14,7 @@ import { formatMoney } from "@/lib/money";
 export const metadata: Metadata = {
   title: "Pricing",
   description:
-    "Packages and government fees for Nigeria, the United Kingdom and the United States.",
+    "Packages and government fees for the United Kingdom and the United States.",
   alternates: process.env.NODE_ENV === "production" ? { canonical: "/pricing" } : undefined,
 };
 
@@ -49,7 +49,7 @@ const FEATURE_ROWS: { label: string; tiers: PackageTier[] }[] = [
   { label: "One 30 minute compliance consultation with a partner lawyer", tiers: ["premium"] },
 ];
 
-const CURRENCIES: CurrencyCode[] = ["NGN", "GBP", "USD"];
+const CURRENCIES: CurrencyCode[] = ["GBP", "USD"];
 
 export default async function PricingPage() {
   const catalog = await getCatalog();

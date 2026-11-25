@@ -10,7 +10,7 @@
 
 import type { CountrySlug } from "@/config/countries";
 
-export type CurrencyCode = "NGN" | "GBP" | "USD";
+export type CurrencyCode = "GBP" | "USD";
 export type PackageTier = "starter" | "standard" | "premium";
 
 export const packageOrder: PackageTier[] = ["starter", "standard", "premium"];
@@ -121,242 +121,6 @@ function buildPackages(
 }
 
 export const services: ServiceDefinition[] = [
-  {
-    slug: "business-name",
-    country: "nigeria",
-    name: "Business Name Registration",
-    navLabel: "Business name",
-    shortDescription:
-      "Register a business name with the Corporate Affairs Commission and trade under a name you own.",
-    description:
-      "Built for sole traders and partnerships. We run the name search, prepare the registration particulars and file with the CAC, then hand you the certificate and status report in your dashboard.",
-    currency: "NGN",
-    governmentFee: 10000,
-    governmentFeeFrom: false,
-    governmentFeeWaived: false,
-    governmentFeeLabel: "CAC filing fee",
-    processing: "Timing depends on the registry.",
-    activityLabel: "Nature of business",
-    shareCapital: false,
-    entityLabel: "Business name",
-    packages: buildPackages(
-      [35000, 60000, 95000],
-      [22000, 38000, 60000],
-      { taxIdLabel: "TIN", registeredAgentFirstYear: false },
-    ),
-    addOns: [
-      {
-        slug: "ng-tin",
-        name: "TIN registration",
-        price: 15000,
-        billing: "one-off",
-        description: "Tax identification number filed alongside your registration.",
-      },
-    ],
-    steps: [
-      {
-        title: "Name search",
-        body: "We check your three proposed names against the CAC register and file the first one available.",
-      },
-      {
-        title: "Preparation",
-        body: "The filing team prepares your registration particulars from the details you submit.",
-      },
-      {
-        title: "Filing",
-        body: "We submit to the CAC and settle the government fee at cost.",
-      },
-      {
-        title: "Certificate",
-        body: "Your certificate and status report appear in your dashboard with downloads.",
-      },
-    ],
-    includes: [
-      "Name availability search",
-      "Registration particulars prepared and filed",
-      "Certificate and status report",
-      "Compliance alerts for annual returns",
-    ],
-    faqs: [
-      {
-        question: "Can I register a business name as a single owner?",
-        answer:
-          "Yes. A business name can be owned by one person or by a partnership. You can add owners in the people step.",
-      },
-      {
-        question: "What if all three proposed names are rejected?",
-        answer:
-          "We come back to you in the dashboard with the registry response and ask for new names. There is no extra service fee for a resubmission.",
-      },
-      {
-        question: "Does a business name include a tax ID?",
-        answer:
-          "No. Add TIN registration as an add-on, or choose Standard or Premium, which include tax ID help.",
-      },
-    ],
-  },
-  {
-    slug: "limited-company",
-    country: "nigeria",
-    name: "Limited Company Registration",
-    navLabel: "Limited company",
-    shortDescription:
-      "Incorporate a private limited company with directors, shareholders and share capital recorded correctly.",
-    description:
-      "The full CAC incorporation: memorandum and articles, directors, shareholders, share capital and the first-year filings that keep the company in good standing.",
-    currency: "NGN",
-    governmentFee: 20000,
-    governmentFeeFrom: true,
-    governmentFeeWaived: false,
-    governmentFeeLabel: "CAC fee and stamp duty",
-    processing: "Timing depends on the registry.",
-    activityLabel: "Principal business activity",
-    shareCapital: true,
-    entityLabel: "Limited company",
-    packages: buildPackages(
-      [60000, 90000, 130000],
-      [40000, 60000, 90000],
-      { taxIdLabel: "TIN", registeredAgentFirstYear: false },
-    ),
-    addOns: [
-      {
-        slug: "ng-tin",
-        name: "TIN registration",
-        price: 15000,
-        billing: "one-off",
-        description: "Tax identification number for the new company.",
-      },
-      {
-        slug: "ng-psc",
-        name: "Beneficial ownership (PSC) filing",
-        price: 25000,
-        billing: "one-off",
-        description: "Persons with significant control register filed with the CAC.",
-      },
-      {
-        slug: "ng-annual-returns-company",
-        name: "First annual returns",
-        price: 30000,
-        billing: "yearly",
-        description: "Annual returns prepared and filed for a limited company.",
-      },
-    ],
-    steps: [
-      {
-        title: "Name search",
-        body: "Three names are checked and the first available one is reserved with the CAC.",
-      },
-      {
-        title: "Incorporation documents",
-        body: "We prepare the memorandum and articles, share structure and director particulars.",
-      },
-      {
-        title: "Filing and stamp duty",
-        body: "The filing team submits to the CAC and pays the government fee, including stamp duty where it applies.",
-      },
-      {
-        title: "Post incorporation",
-        body: "Certificate, status report and company documents pack are issued to your dashboard.",
-      },
-    ],
-    includes: [
-      "Name search and reservation",
-      "Memorandum and articles of association",
-      "Director and shareholder filings",
-      "Certificate, status report and documents pack",
-    ],
-    faqs: [
-      {
-        question: "How is the government fee calculated?",
-        answer:
-          "The CAC fee moves with share capital, and stamp duty depends on the share structure. Your exact fee is confirmed by the filing team before submission and shown in your order.",
-      },
-      {
-        question: "What is the minimum number of directors?",
-        answer:
-          "A private limited company needs at least two directors and at least one shareholder. Ownership across shareholders must total 100 percent.",
-      },
-      {
-        question: "Do I need a company address in Nigeria?",
-        answer:
-          "Yes. You need a registered address in Nigeria. Premium includes a registered office for year one.",
-      },
-    ],
-  },
-  {
-    slug: "ngo",
-    country: "nigeria",
-    name: "NGO and Incorporated Trustees",
-    navLabel: "NGO / trustees",
-    shortDescription:
-      "Register an incorporated trustees entity for a foundation, association, church or social enterprise.",
-    description:
-      "Incorporated trustees registration with the CAC, including the constitution, trustee particulars and the publication step that catches most first-time applicants.",
-    currency: "NGN",
-    governmentFee: 35000,
-    governmentFeeFrom: false,
-    governmentFeeWaived: false,
-    governmentFeeLabel: "CAC filing fee",
-    processing: "Timing depends on the registry.",
-    activityLabel: "Purpose of the organisation",
-    shareCapital: false,
-    entityLabel: "Incorporated trustees",
-    packages: buildPackages(
-      [120000, 150000, 190000],
-      [85000, 110000, 140000],
-      { taxIdLabel: "TIN", registeredAgentFirstYear: false },
-    ),
-    addOns: [
-      {
-        slug: "ng-tin",
-        name: "TIN registration",
-        price: 15000,
-        billing: "one-off",
-        description: "Tax identification number for the organisation.",
-      },
-    ],
-    steps: [
-      {
-        title: "Name and objects",
-        body: "We check the proposed name and help you describe the objects in the form the CAC expects.",
-      },
-      {
-        title: "Constitution",
-        body: "Your constitution and trustee particulars are prepared for signature.",
-      },
-      {
-        title: "Publication",
-        body: "The required newspaper notice is arranged, then the application is filed.",
-      },
-      {
-        title: "Certificate",
-        body: "The certificate of incorporation and trustee register are added to your dashboard.",
-      },
-    ],
-    includes: [
-      "Name search",
-      "Constitution preparation support",
-      "Newspaper publication arranged",
-      "Certificate and trustee register",
-    ],
-    faqs: [
-      {
-        question: "How many trustees do I need?",
-        answer:
-          "At least two trustees are required. You can add each trustee, their role and their address in the people step.",
-      },
-      {
-        question: "Is a newspaper publication included?",
-        answer:
-          "Yes. The publication is arranged as part of the filing and is included in the government fee shown on this page.",
-      },
-      {
-        question: "Can a company own an NGO?",
-        answer:
-          "Incorporated trustees are held by individuals, not companies. We ask for the trustees and their identification in the people step.",
-      },
-    ],
-  },
   {
     slug: "private-limited-company",
     country: "united-kingdom",
@@ -595,116 +359,6 @@ export interface ComplianceService {
 
 export const complianceServices: ComplianceService[] = [
   {
-    slug: "annual-returns",
-    name: "Nigeria annual returns",
-    navLabel: "Annual returns",
-    country: "nigeria",
-    currency: "NGN",
-    price: 15000,
-    from: false,
-    quote: false,
-    billing: "one-off",
-    summary:
-      "Annual returns prepared and filed with the CAC, 15,000 for a business name and 30,000 for a limited company.",
-    details:
-      "Every registered entity files annual returns with the CAC. We prepare the return from your current particulars, file it and send you the acknowledgement.",
-    includes: ["Return prepared and filed", "CAC acknowledgement", "Calendar reminder for next year"],
-    faqs: [
-      {
-        question: "When are annual returns due?",
-        answer: "Timing depends on the registry. We track the date for you.",
-      },
-      {
-        question: "What happens if returns are late?",
-        answer:
-          "The CAC applies penalties. We tell you the amount before filing so you can approve it.",
-      },
-    ],
-  },
-  {
-    slug: "beneficial-ownership",
-    name: "Beneficial ownership (PSC) filing",
-    navLabel: "Beneficial ownership",
-    country: "nigeria",
-    currency: "NGN",
-    price: 25000,
-    from: false,
-    quote: false,
-    billing: "one-off",
-    summary:
-      "Persons with significant control register prepared and filed with the CAC.",
-    details:
-      "The CAC requires companies to disclose anyone holding more than 5 percent of shares or exercising control. We prepare the register and file it.",
-    includes: ["PSC register prepared", "Filing with the CAC", "Copy filed to your dashboard"],
-    faqs: [
-      {
-        question: "Who counts as a person with significant control?",
-        answer:
-          "Anyone holding more than 5 percent of shares, directly or indirectly, or who exercises significant influence over the company.",
-      },
-      {
-        question: "Is this a one-off filing?",
-        answer:
-          "It is filed with incorporation and updated whenever ownership changes. We can refile after a change.",
-      },
-    ],
-  },
-  {
-    slug: "tax-id",
-    name: "Tax identification number",
-    navLabel: "Tax ID",
-    country: "nigeria",
-    currency: "NGN",
-    price: 15000,
-    from: false,
-    quote: false,
-    billing: "one-off",
-    summary: "TIN registration for a new or existing Nigerian business.",
-    details:
-      "We register your business for a tax identification number and send you the certificate for banking and contracts.",
-    includes: ["TIN application", "Certificate to your dashboard", "Confirmation of registration"],
-    faqs: [
-      {
-        question: "Do I need a TIN to open a bank account?",
-        answer:
-          "Yes. Nigerian banks ask for a TIN before opening a corporate account.",
-      },
-      {
-        question: "Can you register a TIN without a CAC number?",
-        answer:
-          "A CAC registration number is required for a business TIN. If you are not registered yet, start with a registration package.",
-      },
-    ],
-  },
-  {
-    slug: "scuml",
-    name: "SCUML and sector registrations",
-    navLabel: "SCUML",
-    country: "nigeria",
-    currency: "NGN",
-    price: null,
-    from: false,
-    quote: true,
-    billing: "one-off",
-    summary:
-      "SCUML, DPR and other sector registrations, quoted after a short review.",
-    details:
-      "Regulated sectors need additional registrations before they can open accounts or take contracts. We review your activity and quote the work.",
-    includes: ["Eligibility review", "Application preparation", "Filing and follow up"],
-    faqs: [
-      {
-        question: "Who needs SCUML?",
-        answer:
-          "Designated non financial businesses, including real estate, dealers in precious metals, and some professional services.",
-      },
-      {
-        question: "How is the quote calculated?",
-        answer:
-          "It depends on the sector and the number of locations. We send a fixed quote after a short review.",
-      },
-    ],
-  },
-  {
     slug: "confirmation-statement",
     name: "UK confirmation statement",
     navLabel: "Confirmation statement",
@@ -812,6 +466,56 @@ export const complianceServices: ComplianceService[] = [
       },
     ],
   },
+  {
+    slug: "uk-utr",
+    name: "UK Unique Taxpayer Reference",
+    navLabel: "UTR",
+    country: "united-kingdom",
+    currency: "GBP",
+    price: null,
+    from: false,
+    quote: true,
+    billing: "one-off",
+    summary: "A UTR registration for a company that needs to file with HMRC.",
+    details:
+      "HMRC issues a Unique Taxpayer Reference for Corporation Tax. We prepare the registration, confirm the details and send you the reference.",
+    includes: ["Registration prepared", "Reference sent to your dashboard", "Filing confirmation"],
+    faqs: [
+      {
+        question: "When do I need a UTR?",
+        answer: "A company needs one before it files a Corporation Tax return.",
+      },
+      {
+        question: "Is the reference private?",
+        answer: "Yes. It appears only in your dashboard and in messages with the team.",
+      },
+    ],
+  },
+  {
+    slug: "us-ein",
+    name: "US Employer Identification Number",
+    navLabel: "EIN",
+    country: "united-states",
+    currency: "USD",
+    price: null,
+    from: false,
+    quote: true,
+    billing: "one-off",
+    summary: "An EIN application for a Delaware or Wyoming LLC.",
+    details:
+      "The EIN is the federal tax number for the company. Banks and payment providers ask for it. We prepare the application and return the confirmation.",
+    includes: ["Application prepared", "Confirmation to your dashboard", "Filing receipt"],
+    faqs: [
+      {
+        question: "Can a non resident apply?",
+        answer: "Yes. The application can be filed without a US address.",
+      },
+      {
+        question: "How is the quote set?",
+        answer: "We confirm the state and entity type, then send a fixed quote.",
+      },
+    ],
+  },
 ];
 
 export interface WebsiteTier {
@@ -829,9 +533,9 @@ export const websiteTiers: WebsiteTier[] = [
   {
     slug: "starter-site",
     name: "Starter site",
-    currency: "NGN",
-    from: 70000,
-    to: 250000,
+    currency: "USD",
+    from: 250,
+    to: 600,
     quoteOnly: false,
     summary:
       "A clean five to eight page site with your services, contact details and WhatsApp button.",
@@ -840,19 +544,19 @@ export const websiteTiers: WebsiteTier[] = [
   {
     slug: "online-store",
     name: "Online store",
-    currency: "NGN",
-    from: 250000,
-    to: 1000000,
+    currency: "USD",
+    from: 800,
+    to: 3000,
     quoteOnly: false,
     summary:
       "A storefront with product catalogue, cart, checkout and payment collection.",
-    includes: ["Product catalogue", "Cart and checkout", "Paystack payments", "Order notifications"],
+    includes: ["Product catalogue", "Cart and checkout", "Stripe checkout", "Order notifications"],
   },
   {
     slug: "custom-platform",
     name: "Custom platform",
-    currency: "NGN",
-    from: 1000000,
+    currency: "USD",
+    from: 0,
     to: null,
     quoteOnly: true,
     summary:
@@ -862,7 +566,7 @@ export const websiteTiers: WebsiteTier[] = [
   {
     slug: "marketing-and-apps",
     name: "Marketing and apps",
-    currency: "NGN",
+    currency: "USD",
     from: 0,
     to: null,
     quoteOnly: true,

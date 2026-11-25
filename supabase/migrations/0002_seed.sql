@@ -21,13 +21,13 @@ on conflict (id) do nothing;
 
 insert into public.faqs (id, question, answer, sort_order) values
   ('faq_1', 'How long does a registration take?',
-   'It depends on the registry. Nigerian business names usually clear in 3 to 7 working days after the name is approved, UK incorporations in 24 to 72 hours, and US state filings in 2 to 5 business days. Your dashboard shows the current stage at every point.', 1),
+   'Timing depends on the registry. Companies House and the state registries set their own dates. Your dashboard shows the current stage at every point.', 1),
   ('faq_2', 'What do the packages include?',
    'Every package includes the filing prepared and submitted by our filing team, your certificate and registration documents, dashboard tracking and compliance alerts. Standard adds tax ID help and a company documents pack. Premium adds priority processing, a registered office or agent for year one and a compliance consultation.', 2),
   ('faq_3', 'Are government fees included in the price?',
    'No. Government fees are shown separately at cost, before you pay, so you can see exactly what goes to the registry. If a fee is waived, the waiver is shown in your total.', 3),
   ('faq_4', 'Can I register a business from outside the country?',
-   'Yes for the UK and the US. For Nigeria you need a Nigerian address and the required identification for every owner. You can complete the whole order online and upload documents from anywhere.', 4),
+   'Yes. The UK and US filings are completed online. You do not need to live in the country to own the company or LLC.', 4),
   ('faq_5', 'Who prepares and files my registration?',
    'Your filing is prepared and submitted by Udalla''s filing team. Licensed partner lawyers handle regulatory compliance, and they do not prepare or file registrations.', 5),
   ('faq_6', 'Can I change my order after I pay?',
@@ -35,8 +35,6 @@ insert into public.faqs (id, question, answer, sort_order) values
 on conflict (id) do nothing;
 
 insert into public.lawyers (id, display_name, jurisdiction, practice_areas, years, photo_url, show_name, show_photo, approved) values
-  ('law_seed_ng', 'Partner lawyer, Nigeria', 'Nigeria',
-   '["Corporate compliance", "Annual returns", "Beneficial ownership"]'::jsonb, 12, '', false, false, true),
   ('law_seed_uk', 'Partner lawyer, United Kingdom', 'United Kingdom',
    '["Confirmation statements", "Company secretarial", "Regulatory filings"]'::jsonb, 9, '', false, false, true),
   ('law_seed_us', 'Partner lawyer, United States', 'United States',
@@ -44,10 +42,6 @@ insert into public.lawyers (id, display_name, jurisdiction, practice_areas, year
 on conflict (id) do nothing;
 
 insert into public.guides (slug, title, excerpt, country, reading_minutes, published_at, body) values
-  ('register-a-business-name-in-nigeria', 'How to register a business name in Nigeria',
-   'The name search, the particulars the CAC asks for, and the mistakes that send applications back.',
-   'nigeria', 5, '2026-01-12',
-   '["A business name is the lightest way to trade under a name in Nigeria. It suits a sole trader, a partnership or a side business that is not ready for a limited company.", "## Start with three names", "The CAC rejects names that are already taken, too close to an existing name, or restricted. Give three options in order of preference.", "## The particulars you need", "Have these ready: the nature of business, a Nigerian address, and the details of every owner.", "## What the filing team does", "Your filing is prepared and submitted by Udalla''s filing team. Licensed partner lawyers handle regulatory compliance."]'::jsonb),
   ('register-a-uk-limited-company', 'Registering a UK limited company from abroad',
    'Directors, shareholders, people with significant control and the registered office rule, explained without the jargon.',
    'united-kingdom', 4, '2026-02-03',

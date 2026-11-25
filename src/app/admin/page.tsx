@@ -151,7 +151,7 @@ export default async function AdminOrdersPage({
       )}
 
       <p className="text-[11.5px] text-slate-muted">
-        Paid value across all orders: <span className="mono">{formatMoney(revenue, "NGN")}</span>{" "}
+        Paid value across all orders: <span className="mono">{formatMoney(revenue, "USD")}</span>{" "}
         equivalent, mixed currencies. Exports give exact figures per order.
       </p>
     </div>

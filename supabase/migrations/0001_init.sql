@@ -40,7 +40,7 @@ create table if not exists public.orders (
   service text not null,
   package_tier text not null check (package_tier in ('starter', 'standard', 'premium')),
   add_ons jsonb not null default '[]'::jsonb,
-  currency text not null check (currency in ('NGN', 'GBP', 'USD')),
+  currency text not null check (currency in ('GBP', 'USD')),
   package_price integer not null default 0,
   add_ons_total integer not null default 0,
   government_fee integer not null default 0,
@@ -83,7 +83,7 @@ create table if not exists public.matters (
   service_slug text not null,
   service_name text not null,
   price integer,
-  currency text not null default 'NGN' check (currency in ('NGN', 'GBP', 'USD')),
+  currency text not null default 'USD' check (currency in ('GBP', 'USD')),
   detail text not null,
   status text not null default 'received'
     check (status in ('received', 'assigned', 'in-progress', 'filed', 'completed')),

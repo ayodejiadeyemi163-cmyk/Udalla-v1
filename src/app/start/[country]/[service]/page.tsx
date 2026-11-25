@@ -6,7 +6,7 @@ import { DocumentsStep } from "@/components/checkout/DocumentsStep";
 import { PackagePicker } from "@/components/checkout/PackagePicker";
 import { PeopleEditor } from "@/components/checkout/PeopleEditor";
 import { StepIndicator } from "@/components/checkout/StepIndicator";
-import { payWithPaystack, payWithTestGateway, saveBusinessStep, saveReviewStep } from "@/app/actions/checkout";
+import { payWithStripe, payWithTestGateway, saveBusinessStep, saveReviewStep } from "@/app/actions/checkout";
 import { Breadcrumbs } from "@/components/site/Breadcrumbs";
 import { Lock } from "@/components/ui/Marks";
 import { priceNote } from "@/config/pricing";
@@ -16,7 +16,7 @@ import { resolveDraft } from "@/lib/draft";
 import { hasSupabaseConfig } from "@/lib/env";
 import { isCountrySlug } from "@/config/countries";
 import { formatMoney } from "@/lib/money";
-import { paystackEnabled } from "@/lib/payments";
+import { stripeEnabled } from "@/lib/payments";
 import { isDemoMode } from "@/lib/env";
 
 export const metadata: Metadata = {
@@ -26,22 +26,6 @@ export const metadata: Metadata = {
 };
 
 const REQUIRED_DOCUMENTS: Record<string, string[]> = {
-  "business-name": [
-    "Identification for each owner",
-    "Proof of business address",
-    "Passport photograph where required",
-  ],
-  "limited-company": [
-    "Identification for each director and shareholder",
-    "Proof of address for each person",
-    "Signature specimen",
-    "Memorandum and articles accepted",
-  ],
-  ngo: [
-    "Identification for each trustee",
-    "Constitution, signed",
-    "Newspaper publication details",
-  ],
   "private-limited-company": [
     "Identification for each director",
     "Proof of UK registered office",
@@ -253,7 +237,7 @@ export default async function StartOrderPage({
                         placeholder="1000000"
                       />
                       <p className="mt-1 text-[11.5px] text-slate-muted">
-                        Amount in {entry.currency === "NGN" ? "naira" : entry.currency === "GBP" ? "pounds" : "dollars"}. The government fee can change with share capital.
+                        Amount in {entry.currency === "GBP" ? "pounds" : "dollars"}. The government fee can change with share capital.
                       </p>
                     </div>
                   ) : null}
@@ -464,7 +448,7 @@ export default async function StartOrderPage({
                 </div>
 
                 <div className="mt-5 space-y-3">
-                  {!paystackEnabled() || entry.currency !== "NGN" ? (
+                  {!stripeEnabled() ? (
                     <form action={payWithTestGateway}>
                       <input type="hidden" name="draftId" value={draft.id} />
                       <button type="submit" className="btn btn-primary w-full">
@@ -476,10 +460,10 @@ export default async function StartOrderPage({
                       </p>
                     </form>
                   ) : (
-                    <form action={payWithPaystack}>
+                    <form action={payWithStripe}>
                       <input type="hidden" name="draftId" value={draft.id} />
                       <button type="submit" className="btn btn-primary w-full">
-                        Pay {formatMoney(totals.total, entry.currency)} with Paystack
+                        Pay {formatMoney(totals.total, entry.currency)} with Stripe
                       </button>
                     </form>
                   )}

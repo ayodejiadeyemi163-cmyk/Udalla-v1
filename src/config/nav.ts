@@ -31,18 +31,12 @@ export function buildNav(catalog: Catalog): NavGroup[] {
       label: "Compliance",
       main: { href: "/compliance", label: "Compliance hub" },
       links: [
-        { href: "/compliance/annual-returns", label: "Annual returns" },
-        { href: "/compliance/beneficial-ownership", label: "Beneficial ownership filing" },
-        { href: "/compliance/tax-id", label: "Tax ID" },
-        {
-          href: "/compliance/us-registered-agent",
-          label: "Registered agent or office",
-        },
-        {
-          href: "/compliance/confirmation-statement",
-          label: "UK confirmation statement",
-        },
+        { href: "/compliance/confirmation-statement", label: "UK confirmation statement" },
         { href: "/compliance/us-annual-report", label: "US annual report" },
+        { href: "/compliance/us-registered-agent", label: "US registered agent" },
+        { href: "/compliance/uk-registered-office", label: "UK registered office" },
+        { href: "/compliance/uk-utr", label: "UK UTR" },
+        { href: "/compliance/us-ein", label: "US EIN" },
       ],
       width: "narrow",
     },

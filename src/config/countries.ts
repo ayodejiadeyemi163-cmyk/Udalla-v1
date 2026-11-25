@@ -1,25 +1,16 @@
-export type CountrySlug = "nigeria" | "united-kingdom" | "united-states";
+export type CountrySlug = "united-kingdom" | "united-states";
 
 export interface Country {
   slug: CountrySlug;
   name: string;
   shortName: string;
-  currency: "NGN" | "GBP" | "USD";
-  mark: "ng" | "uk" | "us";
+  currency: "GBP" | "USD";
+  mark: "uk" | "us";
   timezone: string;
   active: boolean;
 }
 
 export const countries: Country[] = [
-  {
-    slug: "nigeria",
-    name: "Nigeria",
-    shortName: "Nigeria",
-    currency: "NGN",
-    mark: "ng",
-    timezone: "Africa/Lagos",
-    active: true,
-  },
   {
     slug: "united-kingdom",
     name: "United Kingdom",

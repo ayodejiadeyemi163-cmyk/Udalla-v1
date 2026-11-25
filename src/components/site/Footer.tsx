@@ -56,8 +56,7 @@ export function Footer({
               {brand.name}
             </Link>
             <p className="mt-4 max-w-xs text-[14.5px] leading-relaxed text-navy-950/70">
-              Business registration and compliance in Nigeria, the United Kingdom and the
-              United States.
+              Business registration and compliance in the United Kingdom and the United States.
             </p>
             <div className="mt-6 space-y-1.5 text-[14px]">
               <a href={`mailto:${contact.email}`} className="block text-navy-900 hover:underline">

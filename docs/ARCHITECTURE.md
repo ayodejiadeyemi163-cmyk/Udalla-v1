@@ -74,7 +74,7 @@ Authorisation lives in `src/lib/access.ts` and is applied in pages, actions and 
 - Each step is a server action that validates with Zod and redirects to the next step. The URL carries the step, so back and forward work without JavaScript.
 - Totals are recomputed on the server from the catalog at every step and again at order creation. Client side totals are display only.
 - Consent is a checkbox that starts unticked and is required before payment.
-- Payment goes through `src/lib/payments.ts`. Paystack when keys exist, otherwise a labelled test payment that creates the order. The webhook verifies the signature on the raw body and is idempotent on `payment.paidAt`.
+- Payment goes through `src/lib/payments.ts`. Stripe when keys exist, otherwise a labelled test payment that creates the order. The webhook verifies the signature on the raw body with a five minute replay window and is idempotent on `payment.paidAt`.
 
 ## Documents
 

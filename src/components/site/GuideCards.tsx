@@ -2,7 +2,6 @@ import Link from "next/link";
 import type { Guide } from "@/lib/store/types";
 
 function countryLabel(country: string): string {
-  if (country === "nigeria") return "Nigeria";
   if (country === "united-kingdom") return "UK";
   if (country === "united-states") return "US";
   return "All countries";

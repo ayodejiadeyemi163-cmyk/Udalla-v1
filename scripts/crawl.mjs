@@ -82,7 +82,7 @@ while (queue.length > 0) {
 
   if (text.includes("\u2014")) contentIssues.push(`${url} contains an em dash`);
   if (text.includes("\u2013")) contentIssues.push(`${url} contains an en dash`);
-  if (/\b(NGN|USD|GBP)\b/.test(text)) {
+  if (/\b(USD|GBP)\b/.test(text)) {
     contentIssues.push(`${url} shows a currency code in body copy`);
   }
 

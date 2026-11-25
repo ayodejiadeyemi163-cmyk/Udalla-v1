@@ -10,7 +10,7 @@ export default async function StartRedirect({
 }) {
   const params = await searchParams;
   const service = services.find((entry) => entry.slug === params.service);
-  const country = service?.country ?? (isCountrySlug(params.country) ? params.country : "nigeria");
+  const country = service?.country ?? (isCountrySlug(params.country) ? params.country : "united-kingdom");
 
   if (service) {
     const query = params.package ? `?package=${params.package}` : "";

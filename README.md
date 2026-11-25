@@ -1,6 +1,6 @@
 # Udalla
 
-Business registration and compliance for Nigeria, the United Kingdom and the United States.
+Business registration and compliance for the United Kingdom and the United States.
 
 ## Stack
 
@@ -33,7 +33,8 @@ See `.env.example` for every variable. Key values:
 | `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase public key (fallback: `NEXT_PUBLIC_SUPABASE_ANON_KEY`) |
 | `SUPABASE_SECRET_KEY` | Server key (fallback: `SUPABASE_SERVICE_ROLE_KEY`) |
-| `PAYSTACK_SECRET_KEY` | Live Paystack payments (absent uses the test payment path) |
+| `STRIPE_SECRET_KEY` | Live Stripe payments (absent uses the test payment path) |
+| `STRIPE_WEBHOOK_SECRET` | Verifies the Stripe webhook signature |
 | `RESEND_API_KEY` | Transactional email (absent logs to the demo outbox) |
 | `CRON_SECRET` | Bearer token for the reminder endpoint |
 

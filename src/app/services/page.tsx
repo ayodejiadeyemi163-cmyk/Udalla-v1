@@ -13,7 +13,7 @@ import { formatMoney } from "@/lib/money";
 export const metadata: Metadata = {
   title: "Business registrations",
   description:
-    "Compare business registration services in Nigeria, the United Kingdom and the United States. Packages, government fees and processing times, shown up front.",
+    "Compare business registration services in the United Kingdom and the United States. Packages and government fees shown up front.",
   alternates: process.env.NODE_ENV === "production" ? { canonical: "/services" } : undefined,
 };
 
@@ -24,13 +24,13 @@ export default async function ServicesPage({
 }) {
   const params = await searchParams;
   const catalog = await getCatalog();
-  const active: CountrySlug = isCountrySlug(params.country) ? params.country : "nigeria";
+  const active: CountrySlug = isCountrySlug(params.country) ? params.country : "united-kingdom";
 
   return (
     <>
       <PageHero
         eyebrow="Business registrations"
-        title="Six registrations. One guided flow."
+        title="Three registrations. One guided flow."
         intro="Pick the country, then the structure."
       >
         <div className="mt-8">
