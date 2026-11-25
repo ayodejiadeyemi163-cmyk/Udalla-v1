@@ -7,7 +7,8 @@ import { z } from "zod";
 import { brand } from "@/config/brand";
 import { getStore } from "@/lib/store";
 import { sendEmail } from "@/lib/mail";
-import { checkRateLimit, clientKey } from "@/lib/rate-limit";
+import { clientKey } from "@/lib/rate-limit";
+import { checkRateLimitShared } from "@/lib/rate-limit-db";
 import { recordAudit } from "@/lib/audit";
 import { fieldErrors, leadSchema } from "@/lib/validation";
 import type { FormState } from "@/lib/form-state";
@@ -17,7 +18,7 @@ export async function submitEnquiry(
   formData: FormData,
 ): Promise<FormState> {
   const requestHeaders = await headers();
-  const limit = checkRateLimit(clientKey(requestHeaders, "enquiry"), {
+  const limit = await checkRateLimitShared(clientKey(requestHeaders, "enquiry"), {
     limit: 8,
     windowMs: 60_000,
   });
@@ -106,7 +107,7 @@ export async function submitWebsiteLead(
   formData: FormData,
 ): Promise<FormState> {
   const requestHeaders = await headers();
-  const limit = checkRateLimit(clientKey(requestHeaders, "website-lead"), {
+  const limit = await checkRateLimitShared(clientKey(requestHeaders, "website-lead"), {
     limit: 6,
     windowMs: 60_000,
   });

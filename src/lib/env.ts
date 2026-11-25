@@ -1,6 +1,17 @@
 /** Environment helpers. Nothing here reads a secret value twice. */
 
+const LIVE_DOMAIN = "https://udalla.org";
+
+/**
+ * Demo mode is refused on the live domain. A preview may run with demo data;
+ * the public site may not.
+ */
+export function demoRefusedOnLiveDomain(): boolean {
+  return process.env.DEMO_MODE === "true" && siteUrl() === LIVE_DOMAIN;
+}
+
 export function isDemoMode(): boolean {
+  if (demoRefusedOnLiveDomain()) return false;
   return process.env.DEMO_MODE === "true";
 }
 
@@ -43,7 +54,7 @@ export function sessionSecret(): string {
 export function configurationError(): string | null {
   if (hasSupabaseConfig()) return null;
   if (isDemoMode()) return null;
-  return "Udalla is not connected to a data store yet. Set the Supabase keys or DEMO_MODE.";
+  return "not-configured";
 }
 
 export function stripeConfigured(): boolean {

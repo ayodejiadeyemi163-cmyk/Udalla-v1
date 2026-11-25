@@ -9,7 +9,8 @@ import { isDemoMode } from "@/lib/env";
 import { clearSessionCookie, setSessionCookie } from "@/lib/session";
 import { getStore } from "@/lib/store";
 import { DEMO_IDS } from "@/lib/store/demo";
-import { checkRateLimit, clientKey } from "@/lib/rate-limit";
+import { clientKey } from "@/lib/rate-limit";
+import { checkRateLimitShared } from "@/lib/rate-limit-db";
 import { safeNextPath } from "@/lib/security";
 import { supabaseAuth } from "@/lib/supabase-auth";
 import type { FormState } from "@/lib/form-state";
@@ -52,7 +53,7 @@ export async function sendMagicLink(
   formData: FormData,
 ): Promise<FormState> {
   const requestHeaders = await headers();
-  const limit = checkRateLimit(clientKey(requestHeaders, "magic-link"), {
+  const limit = await checkRateLimitShared(clientKey(requestHeaders, "magic-link"), {
     limit: 5,
     windowMs: 60_000,
   });

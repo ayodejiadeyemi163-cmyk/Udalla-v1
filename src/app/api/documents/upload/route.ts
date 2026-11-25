@@ -3,7 +3,8 @@ import { NextResponse } from "next/server";
 import { recordAudit } from "@/lib/audit";
 import { loadDraftForVisitor } from "@/lib/draft";
 import { hasSupabaseConfig } from "@/lib/env";
-import { checkRateLimit, clientKey } from "@/lib/rate-limit";
+import { clientKey } from "@/lib/rate-limit";
+import { checkRateLimitShared } from "@/lib/rate-limit-db";
 import { isSameOriginRequest, noStoreHeaders } from "@/lib/security";
 import { getSessionUser } from "@/lib/session";
 import { getStore } from "@/lib/store";
@@ -17,7 +18,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const limit = checkRateLimit(clientKey(request.headers, "upload"), {
+  const limit = await checkRateLimitShared(clientKey(request.headers, "upload"), {
     limit: 12,
     windowMs: 60_000,
   });
@@ -35,6 +36,13 @@ export async function POST(request: Request) {
     return NextResponse.json(
       { ok: false, error: "This order draft is not available in this browser." },
       { status: 404, headers: noStoreHeaders() },
+    );
+  }
+
+  if (draft.documents.length >= 8) {
+    return NextResponse.json(
+      { ok: false, error: "An order accepts up to 8 files." },
+      { status: 400, headers: noStoreHeaders() },
     );
   }
 
@@ -73,6 +81,13 @@ export async function POST(request: Request) {
     );
   }
 
+  if (stored.scanStatus === "infected") {
+    return NextResponse.json(
+      { ok: false, error: "This file did not pass the security check." },
+      { status: 400, headers: noStoreHeaders() },
+    );
+  }
+
   const store = getStore();
   await store.saveDraft({
     ...draft,
@@ -88,7 +103,11 @@ export async function POST(request: Request) {
   });
 
   return NextResponse.json(
-    { ok: true, name: file.name },
+    {
+      ok: true,
+      name: file.name,
+      pending: stored.scanStatus !== "clean",
+    },
     { headers: noStoreHeaders() },
   );
 }

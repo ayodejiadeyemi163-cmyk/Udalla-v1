@@ -78,7 +78,7 @@ export default async function RootLayout({
     return (
       <html lang="en">
         <body className={fonts}>
-          <ConfigError message={problem} />
+          <ConfigError />
         </body>
       </html>
     );

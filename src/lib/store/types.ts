@@ -79,6 +79,7 @@ export interface DocumentRecord {
   id: string;
   orderId: string;
   userId: string;
+  scanStatus?: "pending" | "clean" | "infected" | "error";
   filename: string;
   mime: string;
   size: number;

@@ -42,4 +42,4 @@ jobs:
         env:
           DEMO_MODE: "true"
           SESSION_SECRET: "ci-only-secret-not-used-anywhere-else"
-          NEXT_PUBLIC_SITE_URL: "https://udalla.org"
+          NEXT_PUBLIC_SITE_URL: "https://preview.udalla.test"

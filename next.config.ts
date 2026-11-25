@@ -1,39 +1,12 @@
 import type { NextConfig } from "next";
 
-const isDev = process.env.NODE_ENV !== "production";
-
-const scriptSrc = isDev
-  ? "'self' 'unsafe-inline' 'unsafe-eval'"
-  : "'self' 'unsafe-inline'";
-
 /**
- * CSP notes:
- * - Next.js injects inline bootstrap scripts, so 'unsafe-inline' is required
- *   until a nonce based policy is wired through middleware. Documented in
- *   docs/ARCHITECTURE.md as a hardening step before real documents are accepted.
- * - style-src allows inline styles because React sets animation delays inline.
- * - connect-src allows Supabase only when the public URL is configured.
+ * CSP is set per request in src/middleware.ts with a nonce, so Next.js can
+ * apply the nonce to its own inline bootstrap scripts. Two CSP headers would
+ * intersect, so this file does not set one.
  */
-const supabaseOrigin = process.env.NEXT_PUBLIC_SUPABASE_URL
-  ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).origin
-  : "";
-
-const csp = [
-  "default-src 'self'",
-  `script-src ${scriptSrc}`,
-  "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob:",
-  "font-src 'self'",
-  `connect-src 'self'${supabaseOrigin ? ` ${supabaseOrigin}` : ""}`,
-  "form-action 'self'",
-  "frame-ancestors 'none'",
-  "base-uri 'self'",
-  "object-src 'none'",
-  "upgrade-insecure-requests",
-].join("; ");
 
 const securityHeaders = [
-  { key: "Content-Security-Policy", value: csp },
   {
     key: "Strict-Transport-Security",
     value: "max-age=63072000; includeSubDomains; preload",

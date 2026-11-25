@@ -59,9 +59,14 @@ export default async function DashboardPage() {
       <section>
         <div className="flex items-end justify-between gap-4">
           <h2 className="font-display text-[23px] tracking-[-0.02em]">Your orders</h2>
-          <Link href="/services" className="text-[12.5px] font-medium text-navy-900 hover:underline">
-            New order
-          </Link>
+          <div className="flex gap-4">
+            <Link href="/dashboard/privacy" className="text-[12.5px] font-medium text-navy-900 hover:underline">
+              Your data
+            </Link>
+            <Link href="/services" className="text-[12.5px] font-medium text-navy-900 hover:underline">
+              New order
+            </Link>
+          </div>
         </div>
 
         {orders.length === 0 ? (

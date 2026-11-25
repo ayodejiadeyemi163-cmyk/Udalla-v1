@@ -8,8 +8,9 @@ import { getStore } from "@/lib/store";
 import { signStoredDownload } from "@/lib/storage";
 
 /**
- * Private download. Authorisation is checked here, then the browser is sent to
- * a provider signed URL that expires after 60 seconds. No public URLs exist.
+ * Private download. Authorisation is checked here. A file that has not passed
+ * the scanner cannot be downloaded. The file is streamed with an attachment
+ * header rather than handing the browser a public URL.
  */
 export async function GET(
   _request: Request,
@@ -35,10 +36,25 @@ export async function GET(
     return NextResponse.json({ error: "Not found." }, { status: 404, headers: noStoreHeaders() });
   }
 
+  if (document.scanStatus !== "clean") {
+    return NextResponse.json(
+      { error: "This file is still being checked." },
+      { status: 409, headers: noStoreHeaders() },
+    );
+  }
+
   const signed = await signStoredDownload(document.storageKey);
   if ("error" in signed) {
     return NextResponse.json(
       { error: signed.error },
+      { status: 503, headers: noStoreHeaders() },
+    );
+  }
+
+  const file = await fetch(signed.url, { cache: "no-store" });
+  if (!file.ok || !file.body) {
+    return NextResponse.json(
+      { error: "The download link could not be created." },
       { status: 503, headers: noStoreHeaders() },
     );
   }
@@ -50,5 +66,14 @@ export async function GET(
     meta: { orderId: document.orderId },
   });
 
-  return NextResponse.redirect(signed.url, { headers: noStoreHeaders() });
+  const safeName = document.filename.replace(/[^\w.\- ]+/g, "_").slice(0, 120) || "document";
+
+  return new Response(file.body, {
+    headers: {
+      ...noStoreHeaders(),
+      "Content-Type": document.mime || "application/octet-stream",
+      "Content-Disposition": `attachment; filename="${safeName}"`,
+      "X-Content-Type-Options": "nosniff",
+    },
+  });
 }

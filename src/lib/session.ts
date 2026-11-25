@@ -7,6 +7,7 @@ import { getStore } from "@/lib/store";
 import type { User } from "@/lib/store/types";
 import {
   SESSION_COOKIE,
+  SESSION_IDLE_MS,
   SESSION_TTL_MS,
   VISITOR_COOKIE,
   signSession,
@@ -23,8 +24,14 @@ export async function getSessionUser(): Promise<User | null> {
 
 export async function setSessionCookie(userId: string): Promise<void> {
   const jar = await cookies();
+  const now = Date.now();
   const token = await signSession(
-    { userId, expiresAt: Date.now() + SESSION_TTL_MS },
+    {
+      userId,
+      expiresAt: now + SESSION_TTL_MS,
+      idleUntil: now + SESSION_IDLE_MS,
+      issuedAt: now,
+    },
     sessionSecret(),
   );
   jar.set(SESSION_COOKIE, token, {

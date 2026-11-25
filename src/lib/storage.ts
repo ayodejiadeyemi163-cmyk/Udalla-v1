@@ -24,9 +24,39 @@ function storageClient() {
   return createClient(url, key, { auth: { persistSession: false } });
 }
 
+export type ScanStatus = "pending" | "clean" | "infected" | "error";
+
 export type StoredUpload =
-  | { ok: true; storageKey: string; mime: string; size: number }
+  | { ok: true; storageKey: string; mime: string; size: number; scanStatus: ScanStatus }
   | { ok: false; reason: string };
+
+/**
+ * Scanner hook. Set UPLOAD_SCANNER_URL to a service that accepts a POST with
+ * { storageKey, mime } and answers { clean: boolean }. Without it every file
+ * stays pending and cannot be downloaded.
+ */
+async function scanUpload(storageKey: string, mime: string): Promise<ScanStatus> {
+  const endpoint = process.env.UPLOAD_SCANNER_URL;
+  if (!endpoint) return "pending";
+  try {
+    const response = await fetch(endpoint, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        ...(process.env.UPLOAD_SCANNER_TOKEN
+          ? { Authorization: `Bearer ${process.env.UPLOAD_SCANNER_TOKEN}` }
+          : {}),
+      },
+      body: JSON.stringify({ storageKey, mime }),
+      cache: "no-store",
+    });
+    if (!response.ok) return "error";
+    const result = (await response.json()) as { clean?: boolean };
+    return result.clean ? "clean" : "infected";
+  } catch {
+    return "error";
+  }
+}
 
 export async function storeUpload(input: {
   userId: string;
@@ -54,7 +84,8 @@ export async function storeUpload(input: {
 
   if (error) return { ok: false, reason: "The file could not be stored." };
 
-  return { ok: true, storageKey: key, mime: check.mime, size: input.size };
+  const scanStatus = await scanUpload(key, check.mime);
+  return { ok: true, storageKey: key, mime: check.mime, size: input.size, scanStatus };
 }
 
 export async function signStoredDownload(
