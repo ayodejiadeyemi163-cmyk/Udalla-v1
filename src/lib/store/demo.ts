@@ -17,6 +17,7 @@ import type {
   RenewalReminder,
   Review,
   SiteSettings,
+  WebsiteProject,
   Store,
   User,
 } from "./types";
@@ -32,6 +33,8 @@ interface Db {
   guides: Guide[];
   faqs: Faq[];
   leads: Lead[];
+  websiteLeads: Lead[];
+  websiteProjects: WebsiteProject[];
   reviews: Review[];
   settings: SiteSettings;
   priceChanges: PriceChange[];
@@ -307,6 +310,8 @@ export function seedDb(): Db {
     guides: seedGuides,
     faqs: homeFaqs,
     leads: [],
+    websiteLeads: [],
+    websiteProjects: [],
     reviews: [],
     settings: defaultSettings(),
     priceChanges: [],
@@ -536,6 +541,40 @@ class DemoStore implements Store {
 
   async listLeads() {
     return clone(this.data.leads);
+  }
+
+  async createWebsiteLead(lead: Lead) {
+    this.data.websiteLeads.unshift(clone(lead));
+    return clone(lead);
+  }
+
+  async listWebsiteLeads() {
+    return clone(
+      [...this.data.websiteLeads].sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
+    );
+  }
+
+  async updateWebsiteLead(id: string, patch: Partial<Lead>) {
+    const index = this.data.websiteLeads.findIndex((lead) => lead.id === id);
+    const existing = this.data.websiteLeads[index];
+    if (index < 0 || !existing) return null;
+    const updated = { ...existing, ...patch };
+    this.data.websiteLeads[index] = updated;
+    return clone(updated);
+  }
+
+  async listWebsiteProjects(publishedOnly = false) {
+    const list = publishedOnly
+      ? this.data.websiteProjects.filter((project) => project.published)
+      : this.data.websiteProjects;
+    return clone([...list].sort((a, b) => a.sortOrder - b.sortOrder));
+  }
+
+  async upsertWebsiteProject(project: WebsiteProject) {
+    const index = this.data.websiteProjects.findIndex((entry) => entry.id === project.id);
+    if (index >= 0) this.data.websiteProjects[index] = clone(project);
+    else this.data.websiteProjects.push(clone(project));
+    return clone(project);
   }
 
   async listReviews(approvedOnly = false) {

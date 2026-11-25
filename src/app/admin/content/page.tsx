@@ -1,4 +1,4 @@
-import { deleteFaq, saveFaq, saveGuide } from "@/app/actions/admin";
+import { deleteFaq, saveFaq, saveGuide, saveWebsiteProject } from "@/app/actions/admin";
 import { getStore } from "@/lib/store";
 
 export default async function AdminContentPage({
@@ -8,7 +8,11 @@ export default async function AdminContentPage({
 }) {
   const params = await searchParams;
   const store = getStore();
-  const [faqs, guides] = await Promise.all([store.listFaqs(), store.listGuides()]);
+  const [faqs, guides, projects] = await Promise.all([
+    store.listFaqs(),
+    store.listGuides(),
+    store.listWebsiteProjects(),
+  ]);
 
   return (
     <div className="space-y-8">
@@ -122,6 +126,58 @@ export default async function AdminContentPage({
               </button>
             </form>
           ))}
+        </div>
+      </section>
+
+      <section>
+        <h2 className="font-display text-[22px] tracking-[-0.02em]">Our work</h2>
+        <p className="mt-1 text-[12.5px] text-slate-muted">
+          Real projects only. The section stays hidden until one is published.
+        </p>
+        <div className="mt-4 space-y-3">
+          {projects.map((project) => (
+            <form key={project.id} action={saveWebsiteProject} className="card grid gap-2 p-4">
+              <input type="hidden" name="id" value={project.id} />
+              <div className="grid gap-2 sm:grid-cols-2">
+                <input name="name" defaultValue={project.name} className="field text-[13px]" aria-label="Project name" />
+                <input name="projectType" defaultValue={project.projectType} className="field text-[13px]" aria-label="Project type" />
+                <input name="screenshotUrl" defaultValue={project.screenshotUrl} className="field text-[13px]" aria-label="Screenshot URL" />
+                <input name="link" defaultValue={project.link} className="field text-[13px]" aria-label="Project link" />
+              </div>
+              <div className="flex items-end gap-3">
+                <label>
+                  <span className="mb-1 block text-[10px] uppercase tracking-[0.1em] text-slate-muted">Order</span>
+                  <input name="sortOrder" type="number" defaultValue={project.sortOrder} className="field mono h-9 w-20 py-1 text-[12px]" />
+                </label>
+                <label className="flex items-center gap-2 text-[12px]">
+                  <input type="checkbox" name="published" defaultChecked={project.published} className="h-4 w-4 accent-navy-900" />
+                  Published
+                </label>
+                <button type="submit" className="btn btn-navy h-9 px-3 text-[11.5px]">Save</button>
+              </div>
+            </form>
+          ))}
+
+          <form action={saveWebsiteProject} className="card grid gap-2 border-dashed p-4">
+            <p className="eyebrow">New project</p>
+            <div className="grid gap-2 sm:grid-cols-2">
+              <input name="name" className="field text-[13px]" placeholder="Project name" aria-label="New project name" />
+              <input name="projectType" className="field text-[13px]" placeholder="Type" aria-label="New project type" />
+              <input name="screenshotUrl" className="field text-[13px]" placeholder="Screenshot URL" aria-label="New screenshot URL" />
+              <input name="link" className="field text-[13px]" placeholder="Link" aria-label="New project link" />
+            </div>
+            <div className="flex items-end gap-3">
+              <label>
+                <span className="mb-1 block text-[10px] uppercase tracking-[0.1em] text-slate-muted">Order</span>
+                <input name="sortOrder" type="number" defaultValue={0} className="field mono h-9 w-20 py-1 text-[12px]" />
+              </label>
+              <label className="flex items-center gap-2 text-[12px]">
+                <input type="checkbox" name="published" className="h-4 w-4 accent-navy-900" />
+                Published
+              </label>
+              <button type="submit" className="btn btn-primary h-9 px-3 text-[11.5px]">Add project</button>
+            </div>
+          </form>
         </div>
       </section>
     </div>

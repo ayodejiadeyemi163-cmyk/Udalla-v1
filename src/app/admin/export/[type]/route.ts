@@ -57,6 +57,49 @@ export async function GET(
       order.assignedLawyerId ?? "",
     ]);
     filename = "udalla-orders.csv";
+  } else if (type === "website-leads") {
+    const leads = await store.listWebsiteLeads();
+    headers = [
+      "created_at",
+      "status",
+      "name",
+      "email",
+      "whatsapp",
+      "business",
+      "site_type",
+      "budget",
+      "timeline",
+      "source",
+      "utm_source",
+      "utm_medium",
+      "utm_campaign",
+      "country",
+      "consent",
+      "marketing_consent",
+      "order_id",
+      "notes",
+    ];
+    rows = leads.map((lead) => [
+      lead.createdAt,
+      lead.status ?? "new",
+      lead.name,
+      lead.email,
+      lead.whatsapp,
+      lead.business,
+      lead.projectType,
+      lead.budget,
+      lead.timeline,
+      lead.source ?? "",
+      lead.utmSource ?? "",
+      lead.utmMedium ?? "",
+      lead.utmCampaign ?? "",
+      lead.country ?? "",
+      lead.consent ? "yes" : "no",
+      lead.marketingConsent ? "yes" : "no",
+      lead.orderId ?? "",
+      lead.notes ?? "",
+    ]);
+    filename = "udalla-website-leads.csv";
   } else if (type === "leads") {
     const leads = await store.listLeads();
     headers = [

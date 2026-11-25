@@ -11,6 +11,7 @@ import type {
   Guide,
   Lawyer,
   Lead,
+  WebsiteProject,
   Matter,
   Message,
   Order,
@@ -553,6 +554,138 @@ class SupabaseStore implements Store {
         createdAt: str(source, "created_at"),
       };
     });
+  }
+
+  async createWebsiteLead(lead: Lead) {
+    const { data, error } = await client()
+      .from("website_leads")
+      .insert({
+        id: lead.id,
+        name: lead.name,
+        email: lead.email,
+        whatsapp: lead.whatsapp,
+        business: lead.business,
+        site_type: lead.projectType,
+        budget: lead.budget,
+        timeline: lead.timeline,
+        consent: lead.consent,
+        marketing_consent: lead.marketingConsent ?? false,
+        source: lead.source ?? "website",
+        utm_source: lead.utmSource ?? "",
+        utm_medium: lead.utmMedium ?? "",
+        utm_campaign: lead.utmCampaign ?? "",
+        country: lead.country ?? "",
+        status: lead.status ?? "new",
+        notes: lead.notes ?? "",
+        order_id: lead.orderId ?? null,
+        created_at: lead.createdAt,
+      })
+      .select("*")
+      .single();
+    if (error) throw new Error(error.message);
+    const row = data as Row;
+    return { ...lead, id: str(row, "id", lead.id) };
+  }
+
+  async listWebsiteLeads() {
+    const { data } = await client()
+      .from("website_leads")
+      .select("*")
+      .order("created_at", { ascending: false });
+    return (data ?? []).map((raw) => {
+      const row = raw as Row;
+      return {
+        id: str(row, "id"),
+        name: str(row, "name"),
+        email: str(row, "email"),
+        whatsapp: str(row, "whatsapp"),
+        business: str(row, "business"),
+        projectType: str(row, "site_type"),
+        budget: str(row, "budget"),
+        timeline: str(row, "timeline"),
+        consent: bool(row, "consent"),
+        marketingConsent: bool(row, "marketing_consent"),
+        source: str(row, "source"),
+        utmSource: str(row, "utm_source"),
+        utmMedium: str(row, "utm_medium"),
+        utmCampaign: str(row, "utm_campaign"),
+        country: str(row, "country"),
+        status: (str(row, "status") || "new") as Lead["status"],
+        notes: str(row, "notes"),
+        orderId: str(row, "order_id") || null,
+        createdAt: str(row, "created_at"),
+      };
+    });
+  }
+
+  async updateWebsiteLead(id: string, patch: Partial<Lead>) {
+    const payload: Record<string, unknown> = {};
+    if (patch.status !== undefined) payload.status = patch.status;
+    if (patch.notes !== undefined) payload.notes = patch.notes;
+    payload.updated_at = new Date().toISOString();
+    const { data, error } = await client()
+      .from("website_leads")
+      .update(payload)
+      .eq("id", id)
+      .select("*")
+      .single();
+    if (error) return null;
+    const row = data as Row;
+    return {
+      id: str(row, "id"),
+      name: str(row, "name"),
+      email: str(row, "email"),
+      whatsapp: str(row, "whatsapp"),
+      business: str(row, "business"),
+      projectType: str(row, "site_type"),
+      budget: str(row, "budget"),
+      timeline: str(row, "timeline"),
+      consent: bool(row, "consent"),
+      marketingConsent: bool(row, "marketing_consent"),
+      source: str(row, "source"),
+      utmSource: str(row, "utm_source"),
+      utmMedium: str(row, "utm_medium"),
+      utmCampaign: str(row, "utm_campaign"),
+      country: str(row, "country"),
+      status: (str(row, "status") || "new") as Lead["status"],
+      notes: str(row, "notes"),
+      orderId: str(row, "order_id") || null,
+      createdAt: str(row, "created_at"),
+    };
+  }
+
+  async listWebsiteProjects(publishedOnly = false) {
+    let query = client().from("website_projects").select("*").order("sort_order");
+    if (publishedOnly) query = query.eq("published", true);
+    const { data } = await query;
+    return (data ?? []).map((raw) => {
+      const row = raw as Row;
+      return {
+        id: str(row, "id"),
+        name: str(row, "name"),
+        projectType: str(row, "project_type"),
+        screenshotUrl: str(row, "screenshot_url"),
+        link: str(row, "link"),
+        sortOrder: Number(row.sort_order ?? 0),
+        published: bool(row, "published"),
+        createdAt: str(row, "created_at"),
+      };
+    });
+  }
+
+  async upsertWebsiteProject(project: WebsiteProject) {
+    const { error } = await client().from("website_projects").upsert({
+      id: project.id,
+      name: project.name,
+      project_type: project.projectType,
+      screenshot_url: project.screenshotUrl,
+      link: project.link,
+      sort_order: project.sortOrder,
+      published: project.published,
+      created_at: project.createdAt,
+    });
+    if (error) throw new Error(error.message);
+    return project;
   }
 
   async listReviews(approvedOnly = false) {

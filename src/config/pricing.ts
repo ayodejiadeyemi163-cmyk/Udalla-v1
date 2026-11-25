@@ -537,9 +537,15 @@ export const websiteTiers: WebsiteTier[] = [
     from: 250,
     to: 600,
     quoteOnly: false,
-    summary:
-      "A clean five to eight page site with your services, contact details and WhatsApp button.",
-    includes: ["Five to eight pages", "Mobile first build", "Contact and WhatsApp", "Two rounds of changes"],
+    summary: "A starter site for a newly registered company.",
+    includes: [
+      "Up to 5 pages",
+      "Mobile layout",
+      "Contact form",
+      "Search basics",
+      "Legal pages",
+      "Handover guide",
+    ],
   },
   {
     slug: "online-store",
@@ -548,9 +554,14 @@ export const websiteTiers: WebsiteTier[] = [
     from: 800,
     to: 3000,
     quoteOnly: false,
-    summary:
-      "A storefront with product catalogue, cart, checkout and payment collection.",
-    includes: ["Product catalogue", "Cart and checkout", "Stripe checkout", "Order notifications"],
+    summary: "A store with a cart and Stripe checkout.",
+    includes: [
+      "Everything in Starter",
+      "Products",
+      "Cart",
+      "Stripe checkout",
+      "Order emails",
+    ],
   },
   {
     slug: "custom-platform",
@@ -559,20 +570,8 @@ export const websiteTiers: WebsiteTier[] = [
     from: 0,
     to: null,
     quoteOnly: true,
-    summary:
-      "Custom software with accounts, dashboards, bookings or internal tools, quoted after a scoping call.",
-    includes: ["Discovery and scope", "Design and build", "Testing and handover", "Support plan"],
-  },
-  {
-    slug: "marketing-and-apps",
-    name: "Marketing and apps",
-    currency: "USD",
-    from: 0,
-    to: null,
-    quoteOnly: true,
-    summary:
-      "Campaigns, landing pages, SEO and mobile apps, quoted per project.",
-    includes: ["Campaign planning", "Landing pages", "SEO foundations", "Mobile app builds"],
+    summary: "Bookings, portals and dashboards, by quote.",
+    includes: ["Bookings", "Portals", "Dashboards", "Quoted per project"],
   },
 ];
 

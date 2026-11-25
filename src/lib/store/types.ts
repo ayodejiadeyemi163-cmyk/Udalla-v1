@@ -70,6 +70,8 @@ export interface Draft {
   documents: DraftDocument[];
   documentsSkipped: boolean;
   consent: boolean;
+  addWebsite?: boolean;
+  marketingOffers?: boolean;
   updatedAt: string;
 }
 
@@ -161,6 +163,8 @@ export interface Lawyer {
   approved: boolean;
 }
 
+export type LeadStatus = "new" | "contacted" | "quoted" | "won" | "lost";
+
 export interface Lead {
   id: string;
   name: string;
@@ -171,6 +175,26 @@ export interface Lead {
   budget: string;
   timeline: string;
   consent: boolean;
+  marketingConsent?: boolean;
+  source?: string;
+  utmSource?: string;
+  utmMedium?: string;
+  utmCampaign?: string;
+  country?: string;
+  status?: LeadStatus;
+  notes?: string;
+  orderId?: string | null;
+  createdAt: string;
+}
+
+export interface WebsiteProject {
+  id: string;
+  name: string;
+  projectType: string;
+  screenshotUrl: string;
+  link: string;
+  sortOrder: number;
+  published: boolean;
   createdAt: string;
 }
 
@@ -287,6 +311,13 @@ export interface Store {
 
   createLead(lead: Lead): Promise<Lead>;
   listLeads(): Promise<Lead[]>;
+
+  createWebsiteLead(lead: Lead): Promise<Lead>;
+  listWebsiteLeads(): Promise<Lead[]>;
+  updateWebsiteLead(id: string, patch: Partial<Lead>): Promise<Lead | null>;
+
+  listWebsiteProjects(publishedOnly?: boolean): Promise<WebsiteProject[]>;
+  upsertWebsiteProject(project: WebsiteProject): Promise<WebsiteProject>;
 
   listReviews(approvedOnly?: boolean): Promise<Review[]>;
 

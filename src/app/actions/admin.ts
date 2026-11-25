@@ -410,3 +410,59 @@ export async function sendDueReminders(): Promise<void> {
   revalidatePath("/admin/outbox");
   redirect(`/admin/outbox?saved=${count}`);
 }
+
+const LEAD_STATUSES = ["new", "contacted", "quoted", "won", "lost"] as const;
+
+export async function updateWebsiteLeadStatus(formData: FormData): Promise<void> {
+  const admin = await requireAdmin();
+  const id = text(formData, "id");
+  const status = text(formData, "status");
+  const notes = formData.get("notes");
+
+  const patch: { status?: (typeof LEAD_STATUSES)[number]; notes?: string } = {};
+  if (LEAD_STATUSES.includes(status as (typeof LEAD_STATUSES)[number])) {
+    patch.status = status as (typeof LEAD_STATUSES)[number];
+  }
+  if (notes !== null) patch.notes = String(notes).trim().slice(0, 2000);
+
+  if (id && Object.keys(patch).length > 0) {
+    await getStore().updateWebsiteLead(id, patch);
+    await recordAudit({
+      actorId: admin.id,
+      action: "website_lead.updated",
+      target: id,
+      meta: { status: patch.status ?? "unchanged" },
+    });
+  }
+
+  revalidatePath("/admin/leads");
+}
+
+export async function saveWebsiteProject(formData: FormData): Promise<void> {
+  const admin = await requireAdmin();
+  const id = text(formData, "id") || crypto.randomUUID();
+  const name = text(formData, "name");
+  if (!name) redirect("/admin/content?error=Add%20a%20project%20name.");
+
+  await getStore().upsertWebsiteProject({
+    id,
+    name,
+    projectType: text(formData, "projectType"),
+    screenshotUrl: text(formData, "screenshotUrl"),
+    link: text(formData, "link"),
+    sortOrder: Number(text(formData, "sortOrder") || 0),
+    published: formData.get("published") === "on",
+    createdAt: new Date().toISOString(),
+  });
+
+  await recordAudit({
+    actorId: admin.id,
+    action: "website_project.saved",
+    target: id,
+    meta: { name },
+  });
+
+  revalidatePath("/websites");
+  revalidatePath("/admin/content");
+  redirect("/admin/content?saved=1");
+}

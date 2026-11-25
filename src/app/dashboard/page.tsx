@@ -116,6 +116,23 @@ export default async function DashboardPage() {
         )}
       </section>
 
+      {orders.some((order) => order.status === "completed") ? (
+        <section className="card flex flex-wrap items-center justify-between gap-4 p-6">
+          <div>
+            <p className="eyebrow">Next</p>
+            <h2 className="mt-1 font-display text-[22px] tracking-[-0.02em]">
+              Next: your website
+            </h2>
+            <p className="mt-1 text-[13px] text-navy-950/70">
+              Starter sites from $250, built by Devs by Mystrey.
+            </p>
+          </div>
+          <Link href="/websites" className="btn btn-primary">
+            Get a quote
+          </Link>
+        </section>
+      ) : null}
+
       <div className="grid gap-6 lg:grid-cols-2">
         <section className="card p-6">
           <div className="flex items-center justify-between">

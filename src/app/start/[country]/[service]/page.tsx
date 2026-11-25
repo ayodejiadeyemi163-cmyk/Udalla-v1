@@ -403,6 +403,25 @@ export default async function StartOrderPage({
                       separately.
                     </span>
                   </label>
+                  <div className="mt-4 space-y-2 border-t border-cream-300 pt-4">
+                    <label className="flex items-start gap-3 text-[13px] leading-relaxed text-navy-950/80">
+                      <input
+                        type="checkbox"
+                        name="addWebsite"
+                        className="mt-0.5 h-4 w-4 flex-none accent-navy-900"
+                      />
+                      <span>Add a website. We will send your details to Devs by Mystrey.</span>
+                    </label>
+                    <label className="flex items-start gap-3 text-[13px] leading-relaxed text-navy-950/80">
+                      <input
+                        type="checkbox"
+                        name="marketingOffers"
+                        className="mt-0.5 h-4 w-4 flex-none accent-navy-900"
+                      />
+                      <span>Send me website offers.</span>
+                    </label>
+                  </div>
+
                   <button type="submit" className="btn btn-primary mt-5 w-full sm:w-auto">
                     Continue to payment
                   </button>

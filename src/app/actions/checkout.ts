@@ -167,6 +167,8 @@ export async function saveReviewStep(formData: FormData): Promise<void> {
   await store.saveDraft({
     ...draft,
     consent: true,
+    addWebsite: formData.get("addWebsite") === "on",
+    marketingOffers: formData.get("marketingOffers") === "on",
     step: Math.max(draft.step, 6),
     updatedAt: new Date().toISOString(),
   });
@@ -225,7 +227,36 @@ async function buildOrder(draft: Draft, provider: Order["payment"]["provider"]):
     updatedAt: now,
   };
 
-  return getStore().createOrder(order);
+  const store = getStore();
+  const created = await store.createOrder(order);
+
+  if (draft.addWebsite || draft.marketingOffers) {
+    await store.createWebsiteLead({
+      id: crypto.randomUUID(),
+      name: draft.business.proposedNames[0] ?? draft.contactEmail,
+      email: draft.contactEmail,
+      whatsapp: "",
+      business: draft.business.proposedNames[0] ?? "",
+      projectType: draft.addWebsite ? "Not sure yet" : "",
+      budget: "",
+      timeline: "",
+      consent: true,
+      marketingConsent: draft.marketingOffers ?? false,
+      source: "checkout",
+      utmSource: "",
+      utmMedium: "",
+      utmCampaign: "",
+      country: draft.country,
+      status: "new",
+      notes: draft.addWebsite
+        ? `Customer asked for a website with order ${order.reference}.`
+        : `Marketing consent recorded on order ${order.reference}.`,
+      orderId: created.id,
+      createdAt: now,
+    });
+  }
+
+  return created;
 }
 
 export async function payWithTestGateway(formData: FormData): Promise<void> {

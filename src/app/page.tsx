@@ -240,7 +240,7 @@ export default async function HomePage({
           <p className="mt-4 text-[16px] text-navy-950/80">
             Starter sites from $250. Online stores from $800.
           </p>
-          <Link href="/contact?type=website" className="btn btn-outline mt-6">
+          <Link href="/websites" className="btn btn-outline mt-6">
             Speak to our developer
           </Link>
         </div>

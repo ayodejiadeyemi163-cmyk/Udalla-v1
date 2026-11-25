@@ -1,45 +1,26 @@
 "use client";
 
 import { useActionState } from "react";
-import { submitEnquiry } from "@/app/actions/public";
-import { Check } from "@/components/ui/Marks";
+import { submitWebsiteLead } from "@/app/actions/public";
 import { emptyFormState } from "@/lib/form-state";
 
-const projectTypes = [
-  "Starter site",
-  "Online store",
-  "Custom platform",
-  "Marketing and apps",
-  "General question",
-];
+const siteTypes = ["Starter site", "Online store", "Custom platform", "Not sure yet"];
 
 const budgets = [
-  "Under £500",
-  "£500 to £1,500",
-  "£1,500 to £5,000",
-  "Above £5,000",
+  "Under $500",
+  "$500 to $1,000",
+  "$1,000 to $3,000",
+  "Above $3,000",
   "Not sure yet",
 ];
 
 const timelines = ["As soon as possible", "Within a month", "One to three months", "Just exploring"];
 
 export function EnquiryForm({ defaultType }: { defaultType?: string }) {
-  const [state, action, pending] = useActionState(submitEnquiry, emptyFormState);
-
-  if (state.ok) {
-    return (
-      <div className="card p-8 text-center">
-        <span className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-navy-900 text-cream-100">
-          <Check className="h-5 w-5" />
-        </span>
-        <p className="mt-5 font-display text-[24px] tracking-[-0.02em]">Enquiry received</p>
-        <p className="mt-2 text-[14px] text-navy-950/70">{state.message}</p>
-      </div>
-    );
-  }
+  const [state, action, pending] = useActionState(submitWebsiteLead, emptyFormState);
 
   return (
-    <form action={action} className="card grid gap-4 p-6 md:p-8" noValidate>
+    <form action={action} className="card grid gap-4 p-6 md:p-8">
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label className="label" htmlFor="name">
@@ -57,7 +38,7 @@ export function EnquiryForm({ defaultType }: { defaultType?: string }) {
         </div>
         <div>
           <label className="label" htmlFor="whatsapp">
-            WhatsApp number
+            WhatsApp
           </label>
           <input id="whatsapp" name="whatsapp" className="field" autoComplete="tel" required />
           {state.errors.whatsapp ? (
@@ -74,11 +55,11 @@ export function EnquiryForm({ defaultType }: { defaultType?: string }) {
           ) : null}
         </div>
         <div>
-          <label className="label" htmlFor="projectType">
-            Project type
+          <label className="label" htmlFor="siteType">
+            Site type
           </label>
-          <select id="projectType" name="projectType" className="field" defaultValue={defaultType ?? projectTypes[0]}>
-            {projectTypes.map((type) => (
+          <select id="siteType" name="siteType" className="field" defaultValue={defaultType ?? siteTypes[0]}>
+            {siteTypes.map((type) => (
               <option key={type} value={type}>
                 {type}
               </option>
@@ -87,7 +68,7 @@ export function EnquiryForm({ defaultType }: { defaultType?: string }) {
         </div>
         <div>
           <label className="label" htmlFor="budget">
-            Budget
+            Budget range
           </label>
           <select id="budget" name="budget" className="field" defaultValue={budgets[0]}>
             {budgets.map((range) => (
@@ -111,33 +92,30 @@ export function EnquiryForm({ defaultType }: { defaultType?: string }) {
         </div>
       </div>
 
+      {/* Honeypot. Hidden from people, filled by bots. */}
+      <div aria-hidden="true" className="hidden">
+        <label htmlFor="companyWebsite">Company website</label>
+        <input id="companyWebsite" name="companyWebsite" tabIndex={-1} autoComplete="off" />
+      </div>
+
       <label className="flex items-start gap-3 text-[12.5px] leading-relaxed text-navy-950/75">
-        <input
-          type="checkbox"
-          name="consent"
-          className="mt-0.5 h-4 w-4 flex-none accent-navy-900"
-          required
-        />
-        <span>
-          I agree that Udalla can contact me about this enquiry and store these details as
-          described in the privacy policy.
-        </span>
+        <input type="checkbox" name="consent" className="mt-0.5 h-4 w-4 flex-none accent-navy-900" />
+        <span>I agree that Devs by Mystrey can contact me about this enquiry.</span>
       </label>
       {state.errors.consent ? (
         <p className="text-[12px] text-danger-600">{state.errors.consent}</p>
       ) : null}
 
-      {state.message && !state.ok ? (
+      {state.message ? (
         <p className="rounded-[10px] bg-danger-100 px-3 py-2 text-[12.5px] text-danger-600">
           {state.message}
         </p>
       ) : null}
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+      <div>
         <button type="submit" className="btn btn-primary" disabled={pending}>
-          {pending ? "Sending" : "Send enquiry"}
+          {pending ? "Sending" : "Get a quote"}
         </button>
-
       </div>
     </form>
   );

@@ -44,7 +44,6 @@ export function buildNav(catalog: Catalog): NavGroup[] {
       label: "Websites and more",
       main: { href: "/websites", label: "Business websites" },
       links: [
-        { href: "/websites#marketing", label: "Marketing and apps" },
         { href: "/guides", label: "Guides" },
         { href: "/faq", label: "FAQ" },
         { href: "/about", label: "About" },

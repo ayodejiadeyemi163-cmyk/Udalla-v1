@@ -202,6 +202,12 @@ export const legalDocs: Record<string, LegalDoc> = {
         ],
       },
       {
+        heading: "Website builds",
+        paragraphs: [
+          "Websites, online stores and custom platforms are designed and built by Devs by Mystrey, our development partner. Udalla takes the enquiry and passes it to that team. The build contract and the delivery dates are agreed with Devs by Mystrey.",
+        ],
+      },
+      {
         heading: "Governing law",
         paragraphs: [
           "These terms are governed by the laws of England and Wales. Disputes will be handled in the courts of England and Wales, unless a mandatory consumer law in your country gives you a different right.",
