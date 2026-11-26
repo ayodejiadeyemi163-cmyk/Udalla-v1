@@ -864,7 +864,7 @@ export function OnboardingWizard({
         </div>
       </div>
 
-      {screen.id !== "account" && screen.id !== "payment" ? (
+      {screen.id !== "payment" && !(screen.id === "account" && !signedIn) ? (
         <div className="fixed inset-x-0 bottom-0 z-20 border-t border-cream-300 bg-cream-50/95 px-5 py-3 backdrop-blur sm:static sm:mt-2 sm:border-0 sm:bg-transparent sm:p-0">
           <div className="wrap max-w-2xl px-0">
             <button
