@@ -2,6 +2,7 @@ import "server-only";
 
 import { createClient } from "@supabase/supabase-js";
 import { hasSupabaseConfig } from "@/lib/env";
+import { quarantineKey, scanStoredFile, type ScanStatus } from "@/lib/scanner";
 import { checkUpload, safeStorageKey } from "@/lib/upload";
 
 /**
@@ -24,38 +25,20 @@ function storageClient() {
   return createClient(url, key, { auth: { persistSession: false } });
 }
 
-export type ScanStatus = "pending" | "clean" | "infected" | "error";
+export type { ScanStatus };
 
 export type StoredUpload =
   | { ok: true; storageKey: string; mime: string; size: number; scanStatus: ScanStatus }
   | { ok: false; reason: string };
 
 /**
- * Scanner hook. Set UPLOAD_SCANNER_URL to a service that accepts a POST with
- * { storageKey, mime } and answers { clean: boolean }. Without it every file
- * stays pending and cannot be downloaded.
+ * Scans a stored file through the private scanner. See src/lib/scanner.ts:
+ * the scanner is reached only through UPLOAD_SCANNER_URL and
+ * UPLOAD_SCANNER_TOKEN, and only a storage reference is sent, never the file.
+ * Without a configured scanner the file stays pending and cannot be downloaded.
  */
 async function scanUpload(storageKey: string, mime: string): Promise<ScanStatus> {
-  const endpoint = process.env.UPLOAD_SCANNER_URL;
-  if (!endpoint) return "pending";
-  try {
-    const response = await fetch(endpoint, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        ...(process.env.UPLOAD_SCANNER_TOKEN
-          ? { Authorization: `Bearer ${process.env.UPLOAD_SCANNER_TOKEN}` }
-          : {}),
-      },
-      body: JSON.stringify({ storageKey, mime }),
-      cache: "no-store",
-    });
-    if (!response.ok) return "error";
-    const result = (await response.json()) as { clean?: boolean };
-    return result.clean ? "clean" : "infected";
-  } catch {
-    return "error";
-  }
+  return scanStoredFile({ storageKey, mime });
 }
 
 export async function storeUpload(input: {
@@ -85,6 +68,22 @@ export async function storeUpload(input: {
   if (error) return { ok: false, reason: "The file could not be stored." };
 
   const scanStatus = await scanUpload(key, check.mime);
+
+  // An infected file is moved out of the live prefix and never served. If the
+  // move fails the record still carries the infected status, so it stays
+  // refused either way.
+  if (scanStatus === "infected") {
+    const quarantined = quarantineKey(key);
+    const moved = await client.storage.from(bucket()).move(key, quarantined);
+    return {
+      ok: true,
+      storageKey: moved.error ? key : quarantined,
+      mime: check.mime,
+      size: input.size,
+      scanStatus,
+    };
+  }
+
   return { ok: true, storageKey: key, mime: check.mime, size: input.size, scanStatus };
 }
 

@@ -2,6 +2,8 @@
 
 const LIVE_DOMAIN = "https://udalla.org";
 
+export const PAYMENTS_UNAVAILABLE = "Payments are not available yet.";
+
 /**
  * Demo mode is refused on the live domain. A preview may run with demo data;
  * the public site may not.
@@ -24,6 +26,17 @@ function explicitSiteUrl(): string | undefined {
 export function isDemoMode(): boolean {
   if (demoRefusedOnLiveDomain()) return false;
   return process.env.DEMO_MODE === "true";
+}
+
+/**
+ * The labelled test gateway is a preview tool. It is allowed only when
+ * DEMO_MODE is exactly "true" and the site URL is not the live domain. A live
+ * deployment therefore cannot record an order as paid without a real gateway.
+ */
+export function testPaymentsAllowed(): boolean {
+  if (process.env.DEMO_MODE !== "true") return false;
+  if (explicitSiteUrl() === LIVE_DOMAIN) return false;
+  return true;
 }
 
 /**

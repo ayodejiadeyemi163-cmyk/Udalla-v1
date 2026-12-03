@@ -5,11 +5,17 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 
 import { previewSignInAllowed, siteUrl } from "@/lib/env";
-import { clearSessionCookie, getSessionUser, setSessionCookie } from "@/lib/session";
+import {
+  clearSessionCookie,
+  getSessionUser,
+  revokeUserSessions,
+  setSessionCookie,
+} from "@/lib/session";
 import { getStore } from "@/lib/store";
 import { previewCustomer, previewSignInRefused } from "@/lib/preview-signin";
 import type { User } from "@/lib/store/types";
 import { clientKey } from "@/lib/rate-limit";
+import { limitFor } from "@/lib/rate-limits";
 import { checkRateLimitShared } from "@/lib/rate-limit-db";
 import { safeNextPath } from "@/lib/security";
 import { supabaseAuth } from "@/lib/supabase-auth";
@@ -30,10 +36,10 @@ export async function previewSignIn(formData: FormData): Promise<void> {
   }
 
   const requestHeaders = await headers();
-  const limit = await checkRateLimitShared(clientKey(requestHeaders, "preview-sign-in"), {
-    limit: 5,
-    windowMs: 60_000,
-  });
+  const limit = await checkRateLimitShared(
+    clientKey(requestHeaders, "preview-sign-in"),
+    limitFor("preview-sign-in"),
+  );
   if (!limit.ok) {
     redirect(
       "/login?error=" + encodeURIComponent("Too many attempts. Try again shortly."),
@@ -67,11 +73,13 @@ export async function previewSignIn(formData: FormData): Promise<void> {
       previewCustomer(parsed.data, `usr_preview_${crypto.randomUUID()}`),
     ));
 
-  await setSessionCookie(user.id);
+  await setSessionCookie(user.id, user.sessionVersion);
   redirect(next);
 }
 
 export async function signOutAction(): Promise<void> {
+  const user = await getSessionUser();
+  if (user) await revokeUserSessions(user.id);
   await clearSessionCookie();
   redirect("/");
 }
@@ -81,10 +89,10 @@ export async function sendMagicLink(
   formData: FormData,
 ): Promise<FormState> {
   const requestHeaders = await headers();
-  const limit = await checkRateLimitShared(clientKey(requestHeaders, "magic-link"), {
-    limit: 5,
-    windowMs: 60_000,
-  });
+  const limit = await checkRateLimitShared(
+    clientKey(requestHeaders, "magic-link"),
+    limitFor("magic-link"),
+  );
   if (!limit.ok) {
     return { ok: false, errors: {}, message: "Too many attempts. Try again shortly." };
   }

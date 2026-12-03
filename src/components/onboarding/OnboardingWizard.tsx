@@ -62,6 +62,8 @@ export interface OnboardingWizardProps {
   userEmail: string | null;
   preview: boolean;
   loginPath: string;
+  /** False on a live deployment without Stripe keys: the test gateway is refused. */
+  paymentsAvailable: boolean;
 }
 
 const ID_TYPES = ["Passport", "National ID", "Driving licence"];
@@ -126,6 +128,7 @@ export function OnboardingWizard({
   userEmail,
   preview,
   loginPath,
+  paymentsAvailable,
 }: OnboardingWizardProps) {
   const [draft, setDraft] = useState<OnboardingDraft | null>(null);
   const [resume, setResume] = useState<OnboardingDraft | null>(null);
@@ -840,19 +843,33 @@ export function OnboardingWizard({
                   <dd className="mono">{formatMoney(totalPrice, currency)}</dd>
                 </div>
               </dl>
-              <p className="mt-3 text-[12px] text-slate-muted">
-                Test payment. No money moves in this preview.
-              </p>
-              <form action={payWithTestGateway} className="mt-5">
-                <input type="hidden" name="draftId" value={savedDraftId ?? ""} />
-                <button
-                  type="submit"
-                  className="btn btn-primary w-full"
-                  disabled={!savedDraftId}
-                >
-                  Pay {formatMoney(totalPrice, currency)}
-                </button>
-              </form>
+              {paymentsAvailable ? (
+                <>
+                  <p className="mt-3 text-[12px] text-slate-muted">
+                    Test payment. No money moves in this preview.
+                  </p>
+                  <form action={payWithTestGateway} className="mt-5">
+                    <input type="hidden" name="draftId" value={savedDraftId ?? ""} />
+                    <button
+                      type="submit"
+                      className="btn btn-primary w-full"
+                      disabled={!savedDraftId}
+                    >
+                      Pay {formatMoney(totalPrice, currency)}
+                    </button>
+                  </form>
+                </>
+              ) : (
+                <div className="mt-5">
+                  <button type="button" className="btn btn-primary w-full" disabled>
+                    Payments are not available yet.
+                  </button>
+                  <p className="mt-2 text-[12px] text-slate-muted">
+                    Card payments are not connected on this deployment. Nothing is charged and
+                    no order is created. Try again later or contact the team.
+                  </p>
+                </div>
+              )}
             </div>
           ) : null}
 

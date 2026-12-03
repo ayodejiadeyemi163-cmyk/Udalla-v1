@@ -1,6 +1,7 @@
 import { brand } from "@/config/brand";
 import { complianceServices } from "@/config/pricing";
 import { guides as seedGuides } from "@/content/guides";
+import { sessionVersionOnWrite } from "@/lib/session-token";
 import type {
   AuditEntry,
   Draft,
@@ -202,12 +203,24 @@ class DemoStore implements Store {
     const index = this.data.users.findIndex(
       (entry) => entry.id === user.id || entry.email.toLowerCase() === user.email.toLowerCase(),
     );
+    const existing = index >= 0 ? (this.data.users[index] ?? null) : null;
+    const stored: User = {
+      ...user,
+      sessionVersion: sessionVersionOnWrite(existing, user),
+    };
     if (index >= 0) {
-      this.data.users[index] = clone(user);
+      this.data.users[index] = clone(stored);
     } else {
-      this.data.users.push(clone(user));
+      this.data.users.push(clone(stored));
     }
-    return clone(user);
+    return clone(stored);
+  }
+
+  async revokeSessions(userId: string) {
+    const user = this.data.users.find((entry) => entry.id === userId);
+    if (!user) return 0;
+    user.sessionVersion += 1;
+    return user.sessionVersion;
   }
 
   async getDraft(id: string) {

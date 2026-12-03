@@ -1,4 +1,7 @@
 import { NextResponse } from "next/server";
+import { clientKey } from "@/lib/rate-limit";
+import { limitFor } from "@/lib/rate-limits";
+import { checkRateLimitShared } from "@/lib/rate-limit-db";
 import { runReminders } from "@/lib/reminders";
 
 /**
@@ -17,6 +20,14 @@ export async function POST(request: Request) {
 
   if (provided !== secret) {
     return NextResponse.json({ error: "Unauthorised" }, { status: 401 });
+  }
+
+  const limit = await checkRateLimitShared(clientKey(request.headers, "cron"), limitFor("cron"));
+  if (!limit.ok) {
+    return NextResponse.json(
+      { error: "Too many runs" },
+      { status: 429, headers: { "Retry-After": String(limit.retryAfterSeconds) } },
+    );
   }
 
   const sent = await runReminders();

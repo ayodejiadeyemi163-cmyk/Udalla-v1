@@ -91,6 +91,7 @@ async function writeState(db?: D1Database): Promise<void> {
 
 const MUTATORS = new Set<string>([
   "upsertUser",
+  "revokeSessions",
   "saveDraft",
   "createOrder",
   "updateOrder",

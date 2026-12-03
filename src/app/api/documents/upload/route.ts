@@ -4,6 +4,7 @@ import { recordAudit } from "@/lib/audit";
 import { loadDraftForVisitor } from "@/lib/draft";
 import { hasSupabaseConfig } from "@/lib/env";
 import { clientKey } from "@/lib/rate-limit";
+import { limitFor } from "@/lib/rate-limits";
 import { checkRateLimitShared } from "@/lib/rate-limit-db";
 import { isSameOriginRequest, noStoreHeaders } from "@/lib/security";
 import { getSessionUser } from "@/lib/session";
@@ -18,10 +19,10 @@ export async function POST(request: Request) {
     );
   }
 
-  const limit = await checkRateLimitShared(clientKey(request.headers, "upload"), {
-    limit: 12,
-    windowMs: 60_000,
-  });
+  const limit = await checkRateLimitShared(
+    clientKey(request.headers, "upload"),
+    limitFor("upload"),
+  );
   if (!limit.ok) {
     return NextResponse.json(
       { ok: false, error: "Too many uploads. Try again in a minute." },

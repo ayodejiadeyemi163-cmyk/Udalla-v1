@@ -5,7 +5,7 @@ import type { CountrySlug } from "@/config/countries";
 import { isCountrySlug } from "@/config/countries";
 import { packageOrder, type PackageTier } from "@/config/pricing";
 import { getCatalog } from "@/lib/catalog";
-import { isDemoMode } from "@/lib/env";
+import { isDemoMode, testPaymentsAllowed } from "@/lib/env";
 import { getSessionUser } from "@/lib/session";
 
 export const metadata: Metadata = {
@@ -82,6 +82,7 @@ export default async function StartPage({
       userEmail={user?.email ?? null}
       preview={isDemoMode()}
       loginPath="/start?resume=1"
+      paymentsAvailable={testPaymentsAllowed()}
     />
   );
 }

@@ -1,5 +1,6 @@
 "use server";
 
+import { headers } from "next/headers";
 import { z } from "zod";
 
 import type { CountrySlug } from "@/config/countries";
@@ -8,6 +9,9 @@ import { getSessionUser, getVisitorId } from "@/lib/session";
 import { getStore } from "@/lib/store";
 import type { Draft, Person } from "@/lib/store/types";
 import { checkoutStep, parseDraft } from "@/lib/onboarding/state";
+import { clientKey } from "@/lib/rate-limit";
+import { limitFor } from "@/lib/rate-limits";
+import { checkRateLimitShared } from "@/lib/rate-limit-db";
 
 const payloadSchema = z.object({
   draft: z.string().min(2).max(200_000),
@@ -25,6 +29,15 @@ export interface SaveDraftResult {
  * the catalog and the existing checkout recomputes the total before payment.
  */
 export async function saveOnboardingDraft(payload: string): Promise<SaveDraftResult> {
+  const requestHeaders = await headers();
+  const limit = await checkRateLimitShared(
+    clientKey(requestHeaders, "onboarding-save"),
+    limitFor("onboarding-save"),
+  );
+  if (!limit.ok) {
+    return { ok: false, message: "Too many saves. Try again in a minute." };
+  }
+
   const parsed = payloadSchema.safeParse({ draft: payload });
   if (!parsed.success) return { ok: false, message: "The draft could not be read." };
 

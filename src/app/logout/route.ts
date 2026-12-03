@@ -1,8 +1,14 @@
 import { NextResponse } from "next/server";
-import { SESSION_COOKIE } from "@/lib/session-token";
+import { clearSessionCookie, getSessionUser, revokeUserSessions } from "@/lib/session";
 
+/**
+ * Logout. The profile's session version is bumped before the cookie is cleared,
+ * so a copy of the cookie held anywhere else stops working too.
+ */
 export async function POST(request: Request) {
-  const response = NextResponse.redirect(new URL("/", request.url));
-  response.cookies.delete(SESSION_COOKIE);
-  return response;
+  const user = await getSessionUser();
+  if (user) await revokeUserSessions(user.id);
+
+  await clearSessionCookie();
+  return NextResponse.redirect(new URL("/", request.url));
 }

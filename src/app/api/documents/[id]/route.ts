@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 
 import { canAccessDocument } from "@/lib/access";
 import { recordAudit } from "@/lib/audit";
+import { isDownloadable } from "@/lib/documents";
 import { noStoreHeaders } from "@/lib/security";
 import { getSessionUser } from "@/lib/session";
 import { getStore } from "@/lib/store";
@@ -36,9 +37,14 @@ export async function GET(
     return NextResponse.json({ error: "Not found." }, { status: 404, headers: noStoreHeaders() });
   }
 
-  if (document.scanStatus !== "clean") {
+  if (!isDownloadable(document)) {
     return NextResponse.json(
-      { error: "This file is still being checked." },
+      {
+        error:
+          document.scanStatus === "infected"
+            ? "This file was quarantined and cannot be downloaded."
+            : "This file is still being checked.",
+      },
       { status: 409, headers: noStoreHeaders() },
     );
   }

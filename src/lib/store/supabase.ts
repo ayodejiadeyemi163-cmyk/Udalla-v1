@@ -2,6 +2,8 @@ import "server-only";
 
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { brand } from "@/config/brand";
+import { sessionVersionOnWrite } from "@/lib/session-token";
+import { matterRowEmail, renewalFromMatterRow } from "./renewal-row";
 import type {
   AuditEntry,
   Draft,
@@ -69,6 +71,7 @@ function toUser(row: Row): User {
     email: str(row, "email"),
     name: str(row, "name"),
     role: (str(row, "role", "customer") as User["role"]) ?? "customer",
+    sessionVersion: num(row, "session_version"),
     createdAt: str(row, "created_at"),
   };
 }
@@ -165,6 +168,7 @@ function toDocument(row: Row): DocumentRecord {
     mime: str(row, "mime"),
     size: num(row, "size"),
     storageKey: str(row, "storage_key"),
+    scanStatus: str(row, "scan_status", "pending") as DocumentRecord["scanStatus"],
     createdAt: str(row, "created_at"),
   };
 }
@@ -238,6 +242,8 @@ class SupabaseStore implements Store {
   }
 
   async upsertUser(user: User) {
+    const existing = await this.getUser(user.id);
+    const sessionVersion = sessionVersionOnWrite(existing, user);
     const { data, error } = await client()
       .from("profiles")
       .upsert({
@@ -245,12 +251,25 @@ class SupabaseStore implements Store {
         email: user.email,
         name: user.name,
         role: user.role,
+        session_version: sessionVersion,
         created_at: user.createdAt,
       })
       .select("*")
       .single();
     if (error) throw new Error(error.message);
     return toUser(data as Row);
+  }
+
+  async revokeSessions(userId: string) {
+    const existing = await this.getUser(userId);
+    if (!existing) return 0;
+    const version = existing.sessionVersion + 1;
+    const { error } = await client()
+      .from("profiles")
+      .update({ session_version: version })
+      .eq("id", userId);
+    if (error) throw new Error(error.message);
+    return version;
   }
 
   async getDraft(id: string) {
@@ -352,6 +371,7 @@ class SupabaseStore implements Store {
         mime: document.mime,
         size: document.size,
         storage_key: document.storageKey,
+        scan_status: document.scanStatus ?? "pending",
         created_at: document.createdAt,
       })
       .select("*")
@@ -891,18 +911,12 @@ class SupabaseStore implements Store {
     cutoff.setUTCDate(cutoff.getUTCDate() + withinDays);
     const { data } = await client()
       .from("matters")
-      .select("*")
+      .select("*, profiles!matters_user_id_fkey ( email )")
       .not("deadline", "is", null)
       .lte("deadline", cutoff.toISOString().slice(0, 10));
     return (data ?? []).map((row) => {
-      const matter = toMatter(row as Row);
-      return {
-        id: `matter-${matter.id}`,
-        label: `${matter.serviceName} for ${matter.reference}`,
-        dueAt: matter.deadline ?? "",
-        email: "",
-        channel: "email",
-      } satisfies RenewalReminder;
+      const source = row as Row;
+      return renewalFromMatterRow(source, matterRowEmail(source)) satisfies RenewalReminder;
     });
   }
 }

@@ -1,5 +1,6 @@
 "use server";
 
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
@@ -7,9 +8,12 @@ import { z } from "zod";
 import { getCatalog } from "@/lib/catalog";
 import { priceSelection } from "@/lib/checkout";
 import { loadDraftForVisitor } from "@/lib/draft";
-import { siteUrl } from "@/lib/env";
+import { PAYMENTS_UNAVAILABLE, siteUrl, testPaymentsAllowed } from "@/lib/env";
 import { sendEmail } from "@/lib/mail";
 import { initialiseStripeCheckout, stripeEnabled } from "@/lib/payments";
+import { clientKey } from "@/lib/rate-limit";
+import { limitFor, type RateLimitKey } from "@/lib/rate-limits";
+import { checkRateLimitShared } from "@/lib/rate-limit-db";
 import { recordAudit } from "@/lib/audit";
 import { getSessionUser } from "@/lib/session";
 import { getStore } from "@/lib/store";
@@ -37,9 +41,19 @@ function stepUrl(draft: Draft, step: number, message?: string): string {
   return message ? `${base}&error=${encodeURIComponent(message)}` : base;
 }
 
+/** Every checkout action runs behind the shared limiter. */
+async function withinLimit(key: RateLimitKey): Promise<boolean> {
+  const requestHeaders = await headers();
+  const result = await checkRateLimitShared(clientKey(requestHeaders, key), limitFor(key));
+  return result.ok;
+}
+
 export async function savePackageStep(formData: FormData): Promise<void> {
   const draftId = String(formData.get("draftId") ?? "");
   const { draft, store } = await context(draftId);
+  if (!(await withinLimit("checkout-step"))) {
+    redirect(stepUrl(draft, 1, "Too many changes. Try again in a minute."));
+  }
   const tier = String(formData.get("packageTier") ?? "");
   const addOns = formData.getAll("addOns").map(String);
 
@@ -61,6 +75,9 @@ export async function savePackageStep(formData: FormData): Promise<void> {
 export async function saveBusinessStep(formData: FormData): Promise<void> {
   const draftId = String(formData.get("draftId") ?? "");
   const { draft, service, store } = await context(draftId);
+  if (!(await withinLimit("checkout-step"))) {
+    redirect(stepUrl(draft, 2, "Too many changes. Try again in a minute."));
+  }
 
   const emailResult = z
     .string()
@@ -115,6 +132,9 @@ export async function saveBusinessStep(formData: FormData): Promise<void> {
 export async function savePeopleStep(formData: FormData): Promise<void> {
   const draftId = String(formData.get("draftId") ?? "");
   const { draft, store } = await context(draftId);
+  if (!(await withinLimit("checkout-step"))) {
+    redirect(stepUrl(draft, 3, "Too many changes. Try again in a minute."));
+  }
 
   let raw: unknown = [];
   try {
@@ -147,6 +167,9 @@ export async function savePeopleStep(formData: FormData): Promise<void> {
 export async function skipDocumentsStep(formData: FormData): Promise<void> {
   const draftId = String(formData.get("draftId") ?? "");
   const { draft, store } = await context(draftId);
+  if (!(await withinLimit("checkout-step"))) {
+    redirect(stepUrl(draft, 4, "Too many changes. Try again in a minute."));
+  }
   await store.saveDraft({
     ...draft,
     documentsSkipped: true,
@@ -159,6 +182,9 @@ export async function skipDocumentsStep(formData: FormData): Promise<void> {
 export async function saveReviewStep(formData: FormData): Promise<void> {
   const draftId = String(formData.get("draftId") ?? "");
   const { draft, store } = await context(draftId);
+  if (!(await withinLimit("checkout-step"))) {
+    redirect(stepUrl(draft, 5, "Too many changes. Try again in a minute."));
+  }
 
   if (formData.get("consent") !== "on") {
     redirect(stepUrl(draft, 5, "Tick the consent box before continuing."));
@@ -262,9 +288,18 @@ async function buildOrder(draft: Draft, provider: Order["payment"]["provider"]):
 export async function payWithTestGateway(formData: FormData): Promise<void> {
   const draftId = String(formData.get("draftId") ?? "");
   const { draft } = await context(draftId);
+  if (!(await withinLimit("checkout-pay"))) {
+    redirect(stepUrl(draft, 6, "Too many payment attempts. Try again in a minute."));
+  }
 
   if (!draft.consent) {
-    redirect(stepUrl(draft, 5, "Confirm the consent step before paying."));
+    redirect(stepUrl(draft, 6, "Confirm the consent step before paying."));
+  }
+
+  // The test gateway is a preview tool. On a live domain, or with demo mode
+  // off, it refuses before any order exists, so no order is recorded as paid.
+  if (!testPaymentsAllowed()) {
+    redirect(stepUrl(draft, 6, PAYMENTS_UNAVAILABLE));
   }
 
   const order = await buildOrder(draft, "test");
@@ -302,12 +337,15 @@ export async function payWithTestGateway(formData: FormData): Promise<void> {
 export async function payWithStripe(formData: FormData): Promise<void> {
   const draftId = String(formData.get("draftId") ?? "");
   const { draft, service } = await context(draftId);
+  if (!(await withinLimit("checkout-pay"))) {
+    redirect(stepUrl(draft, 6, "Too many payment attempts. Try again in a minute."));
+  }
 
   if (!draft.consent) {
-    redirect(stepUrl(draft, 5, "Confirm the consent step before paying."));
+    redirect(stepUrl(draft, 6, "Confirm the consent step before paying."));
   }
   if (!stripeEnabled()) {
-    redirect(stepUrl(draft, 6, "Stripe keys are not configured."));
+    redirect(stepUrl(draft, 6, PAYMENTS_UNAVAILABLE));
   }
 
   const order = await buildOrder(draft, "stripe");

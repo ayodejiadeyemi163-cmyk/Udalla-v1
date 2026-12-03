@@ -39,10 +39,11 @@ export async function GET(request: Request) {
         data.user.email.split("@")[0] ??
         "Customer",
       role: "customer",
+      sessionVersion: 0,
       createdAt: new Date().toISOString(),
     }));
 
-  await setSessionCookie(user.id);
+  await setSessionCookie(user.id, user.sessionVersion);
 
   // A first sign in finishes on the onboarding page: confirm the name, then continue.
   const target = existing ? next : `/onboarding?next=${encodeURIComponent(next)}`;

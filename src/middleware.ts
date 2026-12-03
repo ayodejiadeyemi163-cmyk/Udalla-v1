@@ -105,6 +105,7 @@ export async function middleware(request: NextRequest) {
             expiresAt: payload.expiresAt,
             idleUntil: now + SESSION_IDLE_MS,
             issuedAt: payload.issuedAt,
+            version: payload.version,
           },
           sessionSecret(),
         );

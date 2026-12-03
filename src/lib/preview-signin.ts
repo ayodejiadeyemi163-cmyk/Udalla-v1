@@ -12,6 +12,7 @@ export interface PreviewAccount {
   email: string;
   name: string;
   role: Role;
+  sessionVersion: number;
   createdAt: string;
 }
 
@@ -37,6 +38,7 @@ export function previewCustomer(email: string, id: string, now = new Date()): Pr
     email: email.trim().toLowerCase(),
     name: nameFromEmail(email),
     role: PREVIEW_ROLE,
+    sessionVersion: 0,
     createdAt: now.toISOString(),
   };
 }

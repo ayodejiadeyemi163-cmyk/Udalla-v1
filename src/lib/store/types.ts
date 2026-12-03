@@ -8,6 +8,8 @@ export interface User {
   email: string;
   name: string;
   role: Role;
+  /** Bumped on logout and on a role change; every older session is refused. */
+  sessionVersion: number;
   createdAt: string;
 }
 
@@ -281,6 +283,8 @@ export interface Store {
   getUser(id: string): Promise<User | null>;
   getUserByEmail(email: string): Promise<User | null>;
   upsertUser(user: User): Promise<User>;
+  /** Invalidates every session issued for this user and returns the new version. */
+  revokeSessions(userId: string): Promise<number>;
 
   getDraft(id: string): Promise<Draft | null>;
   saveDraft(draft: Draft): Promise<Draft>;

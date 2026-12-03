@@ -11,6 +11,7 @@ const customerA: User = {
   email: "a@example.com",
   name: "Customer A",
   role: "customer",
+  sessionVersion: 0,
   createdAt: "2026-01-01T00:00:00.000Z",
 };
 
@@ -19,6 +20,7 @@ const customerB: User = {
   email: "b@example.com",
   name: "Customer B",
   role: "customer",
+  sessionVersion: 0,
   createdAt: "2026-01-01T00:00:00.000Z",
 };
 
@@ -27,6 +29,7 @@ const admin: User = {
   email: "admin@example.com",
   name: "Admin",
   role: "admin",
+  sessionVersion: 0,
   createdAt: "2026-01-01T00:00:00.000Z",
 };
 
@@ -35,6 +38,7 @@ const lawyer: User = {
   email: "lawyer@example.com",
   name: "Lawyer",
   role: "lawyer",
+  sessionVersion: 0,
   createdAt: "2026-01-01T00:00:00.000Z",
 };
 

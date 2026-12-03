@@ -8,6 +8,7 @@ import { brand } from "@/config/brand";
 import { getStore } from "@/lib/store";
 import { sendEmail } from "@/lib/mail";
 import { clientKey } from "@/lib/rate-limit";
+import { limitFor } from "@/lib/rate-limits";
 import { checkRateLimitShared } from "@/lib/rate-limit-db";
 import { recordAudit } from "@/lib/audit";
 import { fieldErrors, leadSchema } from "@/lib/validation";
@@ -18,10 +19,10 @@ export async function submitEnquiry(
   formData: FormData,
 ): Promise<FormState> {
   const requestHeaders = await headers();
-  const limit = await checkRateLimitShared(clientKey(requestHeaders, "enquiry"), {
-    limit: 8,
-    windowMs: 60_000,
-  });
+  const limit = await checkRateLimitShared(
+    clientKey(requestHeaders, "enquiry"),
+    limitFor("enquiry"),
+  );
   if (!limit.ok) {
     return {
       ok: false,
@@ -107,10 +108,10 @@ export async function submitWebsiteLead(
   formData: FormData,
 ): Promise<FormState> {
   const requestHeaders = await headers();
-  const limit = await checkRateLimitShared(clientKey(requestHeaders, "website-lead"), {
-    limit: 6,
-    windowMs: 60_000,
-  });
+  const limit = await checkRateLimitShared(
+    clientKey(requestHeaders, "website-lead"),
+    limitFor("website-lead"),
+  );
   if (!limit.ok) {
     return {
       ok: false,

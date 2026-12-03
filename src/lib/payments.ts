@@ -4,6 +4,87 @@
  * can be added behind it later without touching checkout.
  */
 
+export interface StripeCheckoutEvent {
+  type?: string;
+  data?: {
+    object?: {
+      client_reference_id?: string;
+      payment_intent?: string;
+      amount_total?: number;
+      currency?: string;
+    };
+  };
+}
+
+export interface OrderPaymentState {
+  total: number;
+  currency: string;
+  payment?: { paidAt?: string };
+}
+
+export type StripeDecision =
+  | { action: "ignore"; reason: string }
+  | { action: "confirm"; reference: string; paymentReference: string }
+  | { action: "reject"; status: number; reason: string };
+
+/**
+ * The amount the gateway must have charged for an order, in the smallest unit.
+ * Exported so the webhook and the checkout call agree on one calculation.
+ */
+export function expectedStripeAmount(amount: number, currency: string): number {
+  return stripeAmount(amount, currency);
+}
+
+/**
+ * A payment confirms an order only when the gateway charged the same amount in
+ * the same currency. A mismatch is rejected, never rounded or accepted.
+ */
+export function amountAndCurrencyMatch(
+  order: OrderPaymentState,
+  session: { amount_total?: number; currency?: string },
+): boolean {
+  if (typeof session.amount_total !== "number") return false;
+  if (typeof session.currency !== "string") return false;
+  if (session.currency.toLowerCase() !== order.currency.toLowerCase()) return false;
+  return session.amount_total === expectedStripeAmount(order.total, order.currency);
+}
+
+/**
+ * What the webhook does with a verified event. Signature checking happens in
+ * the route before this runs, so nothing here can mark an order paid on an
+ * unsigned request. A paid order that arrives again is a replay and is
+ * rejected. A wrong amount or currency is rejected.
+ */
+export function decideStripeEvent(
+  event: StripeCheckoutEvent,
+  order: OrderPaymentState | null,
+): StripeDecision {
+  if (event.type !== "checkout.session.completed") {
+    return { action: "ignore", reason: "event type is not a completed checkout" };
+  }
+
+  const session = event.data?.object ?? {};
+  const reference = session.client_reference_id;
+  if (!reference) {
+    return { action: "reject", status: 400, reason: "missing reference" };
+  }
+  if (!order) {
+    return { action: "reject", status: 404, reason: "unknown order" };
+  }
+  if (order.payment?.paidAt) {
+    return { action: "reject", status: 409, reason: "replay of a paid order" };
+  }
+  if (!amountAndCurrencyMatch(order, session)) {
+    return { action: "reject", status: 400, reason: "amount or currency mismatch" };
+  }
+
+  return {
+    action: "confirm",
+    reference,
+    paymentReference: session.payment_intent ?? reference,
+  };
+}
+
 export interface PaymentInitInput {
   email: string;
   amount: number;

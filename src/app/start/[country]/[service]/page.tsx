@@ -13,11 +13,10 @@ import { priceNote } from "@/config/pricing";
 import { contactFrom, getCatalog } from "@/lib/catalog";
 import { clampStep, priceSelection } from "@/lib/checkout";
 import { resolveDraft } from "@/lib/draft";
-import { hasSupabaseConfig } from "@/lib/env";
+import { PAYMENTS_UNAVAILABLE, hasSupabaseConfig, isDemoMode, testPaymentsAllowed } from "@/lib/env";
 import { isCountrySlug } from "@/config/countries";
 import { formatMoney } from "@/lib/money";
 import { stripeEnabled } from "@/lib/payments";
-import { isDemoMode } from "@/lib/env";
 
 export const metadata: Metadata = {
   title: "Start your order",
@@ -467,7 +466,14 @@ export default async function StartOrderPage({
                 </div>
 
                 <div className="mt-5 space-y-3">
-                  {!stripeEnabled() ? (
+                  {stripeEnabled() ? (
+                    <form action={payWithStripe}>
+                      <input type="hidden" name="draftId" value={draft.id} />
+                      <button type="submit" className="btn btn-primary w-full">
+                        Pay {formatMoney(totals.total, entry.currency)} with Stripe
+                      </button>
+                    </form>
+                  ) : testPaymentsAllowed() ? (
                     <form action={payWithTestGateway}>
                       <input type="hidden" name="draftId" value={draft.id} />
                       <button type="submit" className="btn btn-primary w-full">
@@ -479,12 +485,15 @@ export default async function StartOrderPage({
                       </p>
                     </form>
                   ) : (
-                    <form action={payWithStripe}>
-                      <input type="hidden" name="draftId" value={draft.id} />
-                      <button type="submit" className="btn btn-primary w-full">
-                        Pay {formatMoney(totals.total, entry.currency)} with Stripe
+                    <div>
+                      <button type="button" className="btn btn-primary w-full" disabled>
+                        {PAYMENTS_UNAVAILABLE}
                       </button>
-                    </form>
+                      <p className="mt-2 text-[11.5px] text-slate-muted">
+                        Card payments are not connected on this deployment. Nothing is charged
+                        and no order is created. Try again later or contact the team.
+                      </p>
+                    </div>
                   )}
 
                   <div className="flex items-center gap-2 text-[11.5px] text-slate-muted">
