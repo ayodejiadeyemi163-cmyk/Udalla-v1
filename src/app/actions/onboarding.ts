@@ -65,7 +65,7 @@ export async function saveOnboardingDraft(payload: string): Promise<SaveDraftRes
       id: person.id,
       name: person.name.trim(),
       email: user.email,
-      role: draft.country === "united-kingdom" ? "director" : "member",
+      role: "member",
       ownership: person.ownership,
       address: person.address.trim(),
     }));

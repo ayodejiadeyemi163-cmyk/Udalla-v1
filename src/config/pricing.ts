@@ -10,7 +10,7 @@
 
 import type { CountrySlug } from "@/config/countries";
 
-export type CurrencyCode = "GBP" | "USD";
+export type CurrencyCode = "USD";
 export type PackageTier = "starter" | "standard" | "premium";
 
 export const packageOrder: PackageTier[] = ["starter", "standard", "premium"];
@@ -121,78 +121,6 @@ function buildPackages(
 }
 
 export const services: ServiceDefinition[] = [
-  {
-    slug: "private-limited-company",
-    country: "united-kingdom",
-    name: "UK Private Limited Company",
-    navLabel: "Private limited company",
-    shortDescription:
-      "Incorporate with Companies House, with directors, shareholders and people with significant control filed.",
-    description:
-      "A complete Companies House incorporation. We prepare the IN01 particulars, file the share structure and deliver the certificate, articles and register entries.",
-    currency: "GBP",
-    governmentFee: 100,
-    governmentFeeFrom: false,
-    governmentFeeWaived: false,
-    governmentFeeLabel: "Companies House fee",
-    processing: "Timing depends on the registry.",
-    activityLabel: "Nature of business (SIC code)",
-    shareCapital: true,
-    entityLabel: "Private limited company",
-    packages: buildPackages([49, 99, 169], [20, 45, 80], {
-      taxIdLabel: "UTR",
-      registeredAgentFirstYear: false,
-    }),
-    addOns: [
-      {
-        slug: "uk-registered-office",
-        name: "Registered office, year one",
-        price: 59,
-        billing: "yearly",
-        description: "A registered office address for Companies House and HMRC mail.",
-      },
-    ],
-    steps: [
-      {
-        title: "Company details",
-        body: "We confirm the name, registered office, SIC code and share structure.",
-      },
-      {
-        title: "Officers and PSC",
-        body: "Director, shareholder and person with significant control details are prepared for filing.",
-      },
-      {
-        title: "Companies House",
-        body: "The filing team submits the incorporation and pays the government fee at cost.",
-      },
-      {
-        title: "Incorporation",
-        body: "Certificate of incorporation, articles and register entries are delivered to your dashboard.",
-      },
-    ],
-    includes: [
-      "Name and SIC code check",
-      "IN01 incorporation filing",
-      "Director, shareholder and PSC particulars",
-      "Certificate and articles",
-    ],
-    faqs: [
-      {
-        question: "Do I need to live in the UK to incorporate?",
-        answer:
-          "No. You need a UK registered office address, which can be a service address. You do not need to be a UK resident.",
-      },
-      {
-        question: "What is a person with significant control?",
-        answer:
-          "Anyone who owns more than 25 percent of shares or voting rights, or otherwise controls the company. We collect this in the people step.",
-      },
-      {
-        question: "When is the confirmation statement due?",
-        answer: "Timing depends on the registry.",
-      },
-    ],
-  },
   {
     slug: "delaware-llc",
     country: "united-states",
@@ -359,33 +287,6 @@ export interface ComplianceService {
 
 export const complianceServices: ComplianceService[] = [
   {
-    slug: "confirmation-statement",
-    name: "UK confirmation statement",
-    navLabel: "Confirmation statement",
-    country: "united-kingdom",
-    currency: "GBP",
-    price: null,
-    from: false,
-    quote: true,
-    billing: "one-off",
-    summary:
-      "Yearly Companies House confirmation statement, prepared and filed for you.",
-    details:
-      "The confirmation statement confirms your officers, shareholders and registered office are current. We check the record, update what changed and file it.",
-    includes: ["Record review", "Statement prepared and filed", "Filing confirmation"],
-    faqs: [
-      {
-        question: "How often is it due?",
-        answer: "Timing depends on the registry.",
-      },
-      {
-        question: "Is the government fee included?",
-        answer:
-          "The Companies House fee is shown separately at cost before you confirm the request.",
-      },
-    ],
-  },
-  {
     slug: "us-annual-report",
     name: "US annual report",
     navLabel: "US annual report",
@@ -436,58 +337,6 @@ export const complianceServices: ComplianceService[] = [
         question: "Can I switch agents?",
         answer:
           "Yes. We file the change of registered agent with the state.",
-      },
-    ],
-  },
-  {
-    slug: "uk-registered-office",
-    name: "UK registered office",
-    navLabel: "UK registered office",
-    country: "united-kingdom",
-    currency: "GBP",
-    price: 59,
-    from: false,
-    quote: false,
-    billing: "yearly",
-    summary: "A registered office address in the UK, 59 pounds a year.",
-    details:
-      "Your registered office appears on the public register. We provide a business address and forward statutory mail.",
-    includes: ["Registered office address", "Statutory mail forwarding", "Renewal reminder"],
-    faqs: [
-      {
-        question: "Can I use it as a trading address?",
-        answer:
-          "It is a registered office, not a trading address. Use it for statutory mail only.",
-      },
-      {
-        question: "Is this charged automatically?",
-        answer:
-          "No. It is invoiced yearly and you approve each renewal.",
-      },
-    ],
-  },
-  {
-    slug: "uk-utr",
-    name: "UK Unique Taxpayer Reference",
-    navLabel: "UTR",
-    country: "united-kingdom",
-    currency: "GBP",
-    price: null,
-    from: false,
-    quote: true,
-    billing: "one-off",
-    summary: "A UTR registration for a company that needs to file with HMRC.",
-    details:
-      "HMRC issues a Unique Taxpayer Reference for Corporation Tax. We prepare the registration, confirm the details and send you the reference.",
-    includes: ["Registration prepared", "Reference sent to your dashboard", "Filing confirmation"],
-    faqs: [
-      {
-        question: "When do I need a UTR?",
-        answer: "A company needs one before it files a Corporation Tax return.",
-      },
-      {
-        question: "Is the reference private?",
-        answer: "Yes. It appears only in your dashboard and in messages with the team.",
       },
     ],
   },

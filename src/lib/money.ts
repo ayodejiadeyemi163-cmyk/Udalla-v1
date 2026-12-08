@@ -1,12 +1,11 @@
 import type { CurrencyCode } from "@/config/pricing";
 
 const locales: Record<CurrencyCode, string> = {
-  GBP: "en-GB",
   USD: "en-US",
 };
 
 /**
- * Formats money with a symbol only. Body copy must never show GBP or USD.
+ * Formats money with a symbol only. Body copy must never show a currency code.
  */
 export function formatMoney(amount: number, currency: CurrencyCode): string {
   return new Intl.NumberFormat(locales[currency], {

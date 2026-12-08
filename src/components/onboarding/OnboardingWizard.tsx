@@ -24,7 +24,6 @@ import {
   serializeDraft,
   setAddress,
   setConsent,
-  setCountry,
   setDocument,
   setName,
   setPackage,
@@ -155,7 +154,7 @@ export function OnboardingWizard({
   const serviceFee = pack?.price ?? 0;
   const governmentFee = chosen && !chosen.governmentFeeWaived ? chosen.governmentFee : 0;
   const totalPrice = serviceFee + governmentFee;
-  const currency = chosen?.currency ?? "GBP";
+  const currency = chosen?.currency ?? "USD";
   const peopleCount = Math.max(1, draft?.people.length ?? 1);
 
   const persist = useCallback(
@@ -232,7 +231,7 @@ export function OnboardingWizard({
       setError(message);
       return;
     }
-    if (index >= 5 && screen.id !== "payment" && signedIn) {
+    if (index >= 4 && screen.id !== "payment" && signedIn) {
       const result = await persist(draft);
       if (!result.ok) {
         setError(result.message ?? "Your progress could not be saved. Try again.");
@@ -253,15 +252,6 @@ export function OnboardingWizard({
     },
     [documentKeys],
   );
-
-  const chooseCountry = (country: CountrySlug) => {
-    if (!draft) return;
-    const { draft: updated, reset } = setCountry(draft, country);
-    setDraft(updated);
-    if (reset) setNotice("Country changed. Choose your service again.");
-    else setNotice("");
-    autoAdvance(updated);
-  };
 
   const chooseService = (service: string) => {
     if (!draft) return;
@@ -440,28 +430,6 @@ export function OnboardingWizard({
             </p>
           ) : null}
 
-          {screen.id === "country" ? (
-            <div
-              className="mt-6 grid gap-3"
-              role="radiogroup"
-              aria-label="Where is it registered?"
-              onKeyDown={onChoiceKeys}
-            >
-              {[
-                { slug: "united-kingdom" as CountrySlug, title: "United Kingdom", detail: "A private limited company at Companies House." },
-                { slug: "united-states" as CountrySlug, title: "United States", detail: "A Delaware or Wyoming LLC." },
-              ].map((option) => (
-                <ChoiceCard
-                  key={option.slug}
-                  title={option.title}
-                  detail={option.detail}
-                  selected={draft.country === option.slug}
-                  onSelect={() => chooseCountry(option.slug)}
-                />
-              ))}
-            </div>
-          ) : null}
-
           {screen.id === "service" ? (
             <div
               className="mt-6 grid gap-3"
@@ -552,7 +520,7 @@ export function OnboardingWizard({
               <dl className="card mt-5 divide-y divide-cream-300 p-5 text-[13.5px]">
                 <div className="flex justify-between gap-4 pb-3">
                   <dt className="text-slate-muted">Country</dt>
-                  <dd>{draft.country === "united-kingdom" ? "United Kingdom" : "United States"}</dd>
+                  <dd>United States</dd>
                 </div>
                 <div className="flex justify-between gap-4 py-3">
                   <dt className="text-slate-muted">Service</dt>

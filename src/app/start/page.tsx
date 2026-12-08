@@ -16,16 +16,11 @@ export const metadata: Metadata = {
 
 /** Six word labels for the service step. */
 const SERVICE_LABELS: Record<string, string> = {
-  "private-limited-company": "UK company, filed with Companies House",
   "delaware-llc": "Delaware LLC with a registered agent",
   "wyoming-llc": "Wyoming LLC with low yearly fees",
 };
 
 const REQUIRED_DOCUMENTS: Record<string, string[]> = {
-  "private-limited-company": [
-    "Identification for each director",
-    "Proof of UK registered office",
-  ],
   "delaware-llc": ["Identification for each member", "Registered agent acceptance"],
   "wyoming-llc": ["Identification for each member", "Registered agent acceptance"],
 };

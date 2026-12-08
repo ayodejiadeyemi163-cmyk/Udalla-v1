@@ -20,8 +20,8 @@ insert into public.orders (
   package_price, total, status
 ) values (
   '00000000-0000-4000-8000-0000000000c3', 'RLS-TEST-1',
-  '00000000-0000-4000-8000-0000000000b2', 'united-kingdom',
-  'private-limited-company', 'starter', 'GBP', 49, 49, 'received'
+  '00000000-0000-4000-8000-0000000000b2', 'united-states',
+  'delaware-llc', 'starter', 'USD', 49, 49, 'received'
 ) on conflict (id) do nothing;
 
 -- Act as user A.
@@ -45,8 +45,8 @@ begin
       package_price, total, status
     ) values (
       '00000000-0000-4000-8000-0000000000d4', 'RLS-TEST-2',
-      '00000000-0000-4000-8000-0000000000b2', 'united-kingdom',
-      'private-limited-company', 'starter', 'GBP', 49, 49, 'received'
+      '00000000-0000-4000-8000-0000000000b2', 'united-states',
+      'delaware-llc', 'starter', 'USD', 49, 49, 'received'
     );
     raise exception 'RLS failed: user A inserted an order for user B';
   exception when insufficient_privilege then

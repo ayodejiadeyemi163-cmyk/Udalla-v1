@@ -88,7 +88,7 @@ export function decideStripeEvent(
 export interface PaymentInitInput {
   email: string;
   amount: number;
-  currency: "GBP" | "USD";
+  currency: "USD";
   reference: string;
   callbackUrl: string;
 }

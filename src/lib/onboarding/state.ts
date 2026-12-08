@@ -42,7 +42,6 @@ export interface OnboardingDraft {
 }
 
 export type ScreenId =
-  | "country"
   | "service"
   | "package"
   | "names"
@@ -75,7 +74,7 @@ export function createDraft(input: {
     version: ONBOARDING_VERSION,
     updatedAt: now(),
     screen: 0,
-    country: input.country ?? null,
+    country: input.country ?? "united-states",
     service: input.service ?? null,
     packageTier: input.packageTier ?? "standard",
     names: ["", "", ""],
@@ -125,7 +124,6 @@ export function serializeDraft(draft: OnboardingDraft): string {
 /** The screens in order. Document keys come from the chosen service. */
 export function buildScreens(draft: OnboardingDraft, documentKeys: string[]): Screen[] {
   const screens: Screen[] = [
-    { id: "country" },
     { id: "service" },
     { id: "package" },
     { id: "names" },
@@ -167,30 +165,6 @@ export function back(draft: OnboardingDraft): OnboardingDraft {
 
 export function goTo(draft: OnboardingDraft, index: number): OnboardingDraft {
   return { ...draft, screen: Math.max(0, index), updatedAt: now() };
-}
-
-/**
- * A country change resets every later choice. The answers are about a service
- * in the old country, so keeping them would file the wrong thing.
- */
-export function setCountry(
-  draft: OnboardingDraft,
-  country: CountrySlug,
-): { draft: OnboardingDraft; reset: boolean } {
-  if (draft.country === country) return { draft, reset: false };
-  return {
-    draft: {
-      ...draft,
-      country,
-      service: null,
-      packageTier: "standard",
-      people: [],
-      documents: [],
-      consent: false,
-      updatedAt: now(),
-    },
-    reset: true,
-  };
 }
 
 export function setService(draft: OnboardingDraft, service: string): OnboardingDraft {
@@ -286,11 +260,7 @@ export function ownershipTotal(people: OnboardingPerson[]): number {
 
 /** Every screen that must pass before the account is made. */
 export function isGuestReady(draft: OnboardingDraft): boolean {
-  return Boolean(
-    draft.country &&
-      draft.service &&
-      draft.names[0].trim().length >= 2,
-  );
+  return Boolean(draft.service && draft.names[0].trim().length >= 2);
 }
 
 /**
@@ -342,8 +312,6 @@ export function screenError(
   documentKeys: string[] = [],
 ): string | null {
   switch (screen.id) {
-    case "country":
-      return draft.country ? null : "Choose where the company is registered.";
     case "service":
       return draft.service ? null : "Choose what you are starting.";
     case "package":
@@ -375,8 +343,6 @@ export function screenError(
 
 export function headingFor(screen: Screen): string {
   switch (screen.id) {
-    case "country":
-      return "Where is it registered?";
     case "service":
       return "What are you starting?";
     case "package":

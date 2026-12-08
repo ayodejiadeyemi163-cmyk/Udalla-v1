@@ -2,7 +2,7 @@
   "name": "udalla",
   "version": "0.1.0",
   "private": true,
-  "description": "Udalla: business registration and compliance for Nigeria, the UK and the US.",
+  "description": "Udalla: business registration and compliance for the United States.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

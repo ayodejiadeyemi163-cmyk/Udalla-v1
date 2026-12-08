@@ -3,19 +3,21 @@ import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
 
 /**
- * The site sells UK and US filings only. This test fails if a removed market
+ * Udalla sells United States filings only. This test fails if a removed market
  * or provider creeps back into the source, the seeds, the docs or the tests.
  *
- * Allowed: the removal migration and the report changelog, which must describe
- * what was deleted.
+ * The migrations and their joined copy are skipped: they are a historical
+ * record, and the removal migrations must name what they delete.
+ * docs/PROJECT_REPORT.md keeps its changelog for the same reason.
  */
 
 const ROOT = process.cwd();
 const ROOTS = ["src", "supabase", "docs", "README.md", "tests"];
+const SKIP_PREFIXES = ["supabase/migrations/"];
 const SKIP_FILES = new Set([
-  "supabase/migrations/0003_remove_nigeria.sql",
   "docs/PROJECT_REPORT.md",
   "src/lib/removed-market.test.ts",
+  "supabase/all-migrations.sql",
 ]);
 
 const BANNED = [
@@ -27,6 +29,14 @@ const BANNED = [
   /\bPaystack\b/i,
   /\bSCUML\b/i,
   /\bNDPA\b/i,
+  /\bUnited Kingdom\b/i,
+  /\bUK\b/,
+  /\bGBP\b/,
+  /\u00a3/,
+  /\bCompanies House\b/i,
+  /\bHMRC\b/i,
+  /\bEngland\b/i,
+  /\bWales\b/i,
 ];
 
 function walk(path: string): string[] {
@@ -45,10 +55,12 @@ function walk(path: string): string[] {
   return files;
 }
 
-describe("removed market", () => {
-  it("does not mention Nigeria, naira, CAC or Paystack in the app", () => {
+describe("removed markets", () => {
+  it("does not mention a market or provider the site no longer sells", () => {
     const files = ROOTS.flatMap((root) => walk(join(ROOT, root))).filter(
-      (file) => !SKIP_FILES.has(file),
+      (file) =>
+        !SKIP_FILES.has(file) &&
+        !SKIP_PREFIXES.some((prefix) => file.startsWith(prefix)),
     );
     const hits: string[] = [];
 

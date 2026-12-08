@@ -1,32 +1,10 @@
 import type { Guide } from "@/lib/store/types";
 
 /**
- * Starter editorial content. Three articles, plain language, no prices typed
- * in copy. Admin edits are stored as overrides in the store.
+ * Starter editorial content. Plain language, no prices typed in copy. Admin
+ * edits are stored as overrides in the store.
  */
 export const guides: Guide[] = [
-  {
-    slug: "register-a-uk-limited-company",
-    title: "Registering a UK limited company from abroad",
-    excerpt:
-      "Directors, shareholders, people with significant control and the registered office rule, explained without the jargon.",
-    country: "united-kingdom",
-    readingMinutes: 4,
-    publishedAt: "2026-02-03",
-    body: [
-      "You do not need to live in the UK to own a UK company. You do need a UK registered office address, at least one director, and a share structure that adds up.",
-      "## The registered office",
-      "Companies House publishes the registered office. It receives official mail and must be a real UK address where documents can be delivered. A service address is normal, and it can be different from where you actually work.",
-      "## Directors and shareholders",
-      "A private limited company needs at least one director who is a natural person, and at least one shareholder. The same person can be both. Shareholders hold shares in percentages, and the total must reach 100 percent.",
-      "## People with significant control",
-      "Anyone who holds more than 25 percent of the shares or voting rights, or who otherwise controls the company, must be recorded as a person with significant control. This is filed at incorporation and updated when ownership changes.",
-      "## What happens after incorporation",
-      "Companies House issues a certificate of incorporation and the articles. The company then files a confirmation statement every 12 months and accounts each year. Both dates go into your compliance calendar, with reminders 30 and 7 days before.",
-      "## What the filing team does",
-      "Your filing is prepared and submitted by Udalla's filing team. They prepare the incorporation particulars, file them and pay the government fee at cost. Licensed partner lawyers handle regulatory compliance.",
-    ],
-  },
   {
     slug: "delaware-or-wyoming-llc",
     title: "Delaware or Wyoming for your LLC",

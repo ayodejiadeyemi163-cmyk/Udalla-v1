@@ -55,8 +55,7 @@ export const legalDocs: Record<string, LegalDoc> = {
       {
         heading: "Lawful bases",
         paragraphs: [
-          "Where UK GDPR applies, we rely on contract for order processing, legal obligation for registry and anti money laundering records, and legitimate interests for service messages and fraud prevention. Marketing messages need consent and can be withdrawn at any time.",
-          "Where United States state privacy law applies, we process on the basis of your consent, the performance of a contract with you, and our legal obligations.",
+          "Where United States state privacy law applies, we process on the basis of your consent, the performance of a contract with you, and our legal obligations. Marketing messages need consent and can be withdrawn at any time.",
         ],
       },
       {
@@ -82,7 +81,7 @@ export const legalDocs: Record<string, LegalDoc> = {
       {
         heading: "International transfers",
         paragraphs: [
-          "Our infrastructure and service providers may process data outside your country. Where data leaves the UK or the United States, we rely on the provider's contractual safeguards and keep the transfer limited to what the service needs.",
+          "Our infrastructure and service providers may process data outside your country. Where data leaves the United States, we rely on the provider's contractual safeguards and keep the transfer limited to what the service needs.",
         ],
       },
       {
@@ -174,7 +173,7 @@ export const legalDocs: Record<string, LegalDoc> = {
       {
         heading: "Payment",
         paragraphs: [
-          "Payments in pounds and dollars are processed by Stripe. A test payment option appears when no live gateway keys are configured, and it is labelled clearly. Your order starts once payment is confirmed.",
+          "Payments in dollars are processed by Stripe. A test payment option appears when no live gateway keys are configured, and it is labelled clearly. Your order starts once payment is confirmed.",
         ],
       },
       {
@@ -210,7 +209,7 @@ export const legalDocs: Record<string, LegalDoc> = {
       {
         heading: "Governing law",
         paragraphs: [
-          "These terms are governed by the laws of England and Wales. Disputes will be handled in the courts of England and Wales, unless a mandatory consumer law in your country gives you a different right.",
+          `These terms are governed by the laws of the United States and the state in which ${brand.legalName} is registered. Disputes will be handled in the courts of that state, unless a mandatory consumer law in your country gives you a different right.`,
         ],
       },
       {

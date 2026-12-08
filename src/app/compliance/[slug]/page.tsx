@@ -77,7 +77,7 @@ export default async function ComplianceServicePage({
             <div className="lg:col-span-7">
               <div className="flex flex-wrap gap-2">
                 <span className="pill pill-emerald-soft">
-                  <CountryMark mark={country?.mark ?? "ng"} className="h-3.5 w-3.5" />
+                  <CountryMark mark={country?.mark ?? "us"} className="h-3.5 w-3.5" />
                   {country?.name}
                 </span>
                 <span className="pill">

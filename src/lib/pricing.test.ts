@@ -30,13 +30,20 @@ describe("pricing config", () => {
     }
   });
 
-  it("keeps government fees non-negative and in the right currency", () => {
+  it("keeps government fees non-negative and prices everything in dollars", () => {
     for (const service of services) {
       expect(service.governmentFee).toBeGreaterThanOrEqual(0);
-      expect(["GBP", "USD"]).toContain(service.currency);
+      expect(service.currency).toBe("USD");
     }
     for (const country of countries) {
-      expect(["GBP", "USD"]).toContain(country.currency);
+      expect(country.currency).toBe("USD");
+    }
+  });
+
+  it("sells the United States only", () => {
+    expect(countries.map((country) => country.slug)).toEqual(["united-states"]);
+    for (const service of services) {
+      expect(service.country).toBe("united-states");
     }
   });
 

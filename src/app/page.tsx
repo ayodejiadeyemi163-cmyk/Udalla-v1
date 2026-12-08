@@ -12,25 +12,19 @@ import { formatMoney } from "@/lib/money";
 import { getStore } from "@/lib/store";
 
 export const metadata: Metadata = {
-  title: { absolute: "Business registration in the UK and the US | Udalla" },
+  title: { absolute: "Business registration in the United States | Udalla" },
   description:
-    "Register a UK limited company or a US LLC. Fixed service fees and government fees shown before you pay.",
+    "Register a Delaware or Wyoming LLC. Fixed service fees and government fees shown before you pay.",
   alternates:
     process.env.NODE_ENV === "production" ? { canonical: "/" } : undefined,
 };
 
 const HERO_COUNTRIES: {
   slug: CountrySlug;
-  mark: "uk" | "us";
+  mark: "us";
   registry: string;
   fromLabel: string;
 }[] = [
-  {
-    slug: "united-kingdom",
-    mark: "uk",
-    registry: "Companies House",
-    fromLabel: "Limited Company from £49",
-  },
   {
     slug: "united-states",
     mark: "us",
@@ -40,12 +34,6 @@ const HERO_COUNTRIES: {
 ];
 
 const REGISTER_TILES = [
-  {
-    slug: "private-limited-company",
-    country: "united-kingdom" as const,
-    name: "UK Private Limited Company",
-    label: "Run it from abroad",
-  },
   {
     slug: "delaware-llc",
     country: "united-states" as const,
@@ -81,7 +69,7 @@ const HOME_QUESTIONS = [
   },
   {
     question: "Can I register from abroad?",
-    answer: "Yes. The UK and US filings are completed online.",
+    answer: "Yes. Every US filing is completed online.",
   },
 ];
 
@@ -98,7 +86,7 @@ export default async function HomePage({
 
   const selectedCountry: CountrySlug = isCountrySlug(params.country)
     ? params.country
-    : "united-kingdom";
+    : "united-states";
 
   const formCountries = countries.map((entry) => ({
     slug: entry.slug,
@@ -110,12 +98,8 @@ export default async function HomePage({
 
   const featuredService =
     catalog.services.find(
-      (service) => service.country === selectedCountry && service.slug === "private-limited-company",
-    ) ??
-    catalog.services.find(
       (service) => service.country === selectedCountry && service.slug === "delaware-llc",
-    ) ??
-    catalog.services.find((service) => service.country === selectedCountry);
+    ) ?? catalog.services.find((service) => service.country === selectedCountry);
 
   return (
     <>
@@ -123,15 +107,15 @@ export default async function HomePage({
         <div className="wrap grid items-center gap-14 py-14 md:py-20 lg:grid-cols-12 lg:gap-10">
           <div className="lg:col-span-7">
             <h1 className="display text-[clamp(2.7rem,2rem+4.4vw,5.1rem)]">
-              Register your business in the UK or the US.
+              Register your business in the United States.
             </h1>
             <p className="mt-6 max-w-xl text-[17px] leading-relaxed text-navy-950/75">
-              UK companies from £49. US LLCs from $49. Plus government fees.
+              US LLCs from $49. Plus government fees.
             </p>
 
             <StartForm countries={formCountries} selectedCountry={selectedCountry} />
             <p className="mt-4 text-[13px] text-slate-muted">
-              Filed with Companies House, Delaware and Wyoming.
+              Filed with Delaware and Wyoming.
             </p>
           </div>
 
@@ -217,11 +201,8 @@ export default async function HomePage({
           </p>
           <ul className="mt-6 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {[
-              { href: "/compliance/confirmation-statement", label: "UK confirmation statement" },
               { href: "/compliance/us-annual-report", label: "US annual report" },
               { href: "/compliance/us-registered-agent", label: "US registered agent" },
-              { href: "/compliance/uk-registered-office", label: "UK registered office" },
-              { href: "/compliance/uk-utr", label: "UK UTR" },
               { href: "/compliance/us-ein", label: "US EIN" },
             ].map((link) => (
               <li key={link.href}>

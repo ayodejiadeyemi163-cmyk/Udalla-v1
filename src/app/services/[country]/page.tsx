@@ -6,7 +6,7 @@ import { Breadcrumbs } from "@/components/site/Breadcrumbs";
 import { ClosingBanner } from "@/components/site/ClosingBanner";
 import { PageHero } from "@/components/site/PageHero";
 import { ArrowRight, Check, CountryMark } from "@/components/ui/Marks";
-import { countries, getCountry, isCountrySlug } from "@/config/countries";
+import { getCountry, isCountrySlug } from "@/config/countries";
 import { priceNote } from "@/config/pricing";
 import { contactFrom, getCatalog } from "@/lib/catalog";
 import { formatMoney } from "@/lib/money";
@@ -48,24 +48,7 @@ export default async function CountryServicesPage({
         eyebrow={`${entry.name} registrations`}
         title={`Register a business in ${entry.name}`}
         intro="Choose the structure."
-      >
-        <div className="mt-8 flex flex-wrap items-center gap-2">
-          {countries.map((other) => (
-            <Link
-              key={other.slug}
-              href={`/services/${other.slug}`}
-              aria-current={other.slug === country ? "page" : undefined}
-              className={`rounded-full border px-4 py-2 text-[13px] transition ${
-                other.slug === country
-                  ? "border-navy-900 bg-navy-900 text-cream-100"
-                  : "border-cream-300 bg-cream-50 text-navy-950/70 hover:border-navy-950/40"
-              }`}
-            >
-              {other.name}
-            </Link>
-          ))}
-        </div>
-      </PageHero>
+      />
 
       <section className="bg-cream-50">
         <div className="wrap py-12 md:py-16">

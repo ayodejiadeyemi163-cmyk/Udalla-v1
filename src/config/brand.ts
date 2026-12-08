@@ -25,7 +25,7 @@ export const brand = {
   priceNote:
     "Government fees are set by the registries and can change. Your total is shown before you pay.",
   lawyerSectionTitle: "Compliance, handled by lawyers",
-  proofPoints: ["3 countries", "Prices shown up front", "We reply within 24 hours"],
+  proofPoints: ["US filings", "Prices shown up front", "We reply within 24 hours"],
   dataContact: "eoisama@gmail.com",
 } as const;
 

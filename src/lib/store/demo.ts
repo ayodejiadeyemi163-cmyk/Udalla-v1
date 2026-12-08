@@ -94,7 +94,7 @@ const homeFaqs: Faq[] = [
     id: "faq_5",
     question: "Can I register from abroad?",
     answer:
-      "Yes. The UK and US filings are completed online.",
+      "Yes. Every US filing is completed online.",
     sortOrder: 5,
   },
 ];

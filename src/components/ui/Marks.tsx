@@ -77,7 +77,7 @@ export function CountryMark({
   mark,
   className = "",
 }: {
-  mark: "ng" | "uk" | "us";
+  mark: "us";
   className?: string;
 }) {
   return (
@@ -89,19 +89,6 @@ export function CountryMark({
       fill="none"
       aria-hidden="true"
     >
-      {mark === "ng" ? (
-        <>
-          <circle cx="14" cy="14" r="11" stroke="currentColor" strokeWidth="1.2" />
-          <path d="M9 8.5v8.6a5 5 0 0 0 10 0V8.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-        </>
-      ) : null}
-      {mark === "uk" ? (
-        <>
-          <circle cx="14" cy="14" r="11" stroke="currentColor" strokeWidth="1.2" />
-          <path d="M14 3v22M3 14h22" stroke="currentColor" strokeWidth="1.1" />
-          <path d="M6.2 6.2 21.8 21.8M21.8 6.2 6.2 21.8" stroke="currentColor" strokeWidth="0.9" />
-        </>
-      ) : null}
       {mark === "us" ? (
         <>
           <circle cx="14" cy="14" r="11" stroke="currentColor" strokeWidth="1.2" />

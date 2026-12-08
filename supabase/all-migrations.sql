@@ -1,6 +1,6 @@
 -- Udalla: every migration in one file.
 --
--- This is a convenience copy of supabase/migrations/0001 to 0006, joined in
+-- This is a convenience copy of supabase/migrations/0001 to 0007, joined in
 -- order. It is meant for a fresh database in the Supabase SQL editor. The
 -- individual files remain the source of truth for supabase db push. Run this
 -- once on an empty project, not on a database that already has these objects.
@@ -347,13 +347,13 @@ on conflict (id) do nothing;
 
 insert into public.faqs (id, question, answer, sort_order) values
   ('faq_1', 'How long does a registration take?',
-   'Timing depends on the registry. Companies House and the state registries set their own dates. Your dashboard shows the current stage at every point.', 1),
+   'Timing depends on the registry. The state registries set their own dates. Your dashboard shows the current stage at every point.', 1),
   ('faq_2', 'What do the packages include?',
    'Every package includes the filing prepared and submitted by our filing team, your certificate and registration documents, dashboard tracking and compliance alerts. Standard adds tax ID help and a company documents pack. Premium adds priority processing, a registered office or agent for year one and a compliance consultation.', 2),
   ('faq_3', 'Are government fees included in the price?',
    'No. Government fees are shown separately at cost, before you pay, so you can see exactly what goes to the registry. If a fee is waived, the waiver is shown in your total.', 3),
   ('faq_4', 'Can I register a business from outside the country?',
-   'Yes. The UK and US filings are completed online. You do not need to live in the country to own the company or LLC.', 4),
+   'Yes. Every US filing is completed online. You do not need to live in the country to own the LLC.', 4),
   ('faq_5', 'Who prepares and files my registration?',
    'Your filing is prepared and submitted by Udalla''s filing team. Licensed partner lawyers handle regulatory compliance, and they do not prepare or file registrations.', 5),
   ('faq_6', 'Can I change my order after I pay?',
@@ -361,10 +361,6 @@ insert into public.faqs (id, question, answer, sort_order) values
 on conflict (id) do nothing;
 
 insert into public.guides (slug, title, excerpt, country, reading_minutes, published_at, body) values
-  ('register-a-uk-limited-company', 'Registering a UK limited company from abroad',
-   'Directors, shareholders, people with significant control and the registered office rule, explained without the jargon.',
-   'united-kingdom', 4, '2026-02-03',
-   '["You do not need to live in the UK to own a UK company. You do need a UK registered office address, at least one director, and a share structure that adds up.", "## The registered office", "Companies House publishes the registered office. It must be a real UK address where documents can be delivered.", "## Directors and shareholders", "A private limited company needs at least one director and at least one shareholder. The same person can be both.", "## People with significant control", "Anyone who holds more than 25 percent of shares or voting rights must be recorded.", "## After incorporation", "A confirmation statement is filed every 12 months and accounts each year."]'::jsonb),
   ('delaware-or-wyoming-llc', 'Delaware or Wyoming for your LLC',
    'Two popular states, two different cost profiles. A short guide to picking one on purpose.',
    'united-states', 4, '2026-03-18',
@@ -578,4 +574,66 @@ alter table public.profiles
 -- An infected upload is moved to quarantine/<key> and is never served. The
 -- existing scan_status column already defaults to 'pending', which is what a
 -- file keeps when no scanner is configured.
+
+
+-- ============================================================
+-- 0007_remove_uk
+-- ============================================================
+
+-- 0007_remove_uk.sql
+--
+-- Udalla now sells United States filings only. This migration removes the rows
+-- that an earlier database may hold for the United Kingdom. It is safe to run
+-- more than once. Prices live in src/config/pricing.ts, so no price row is
+-- edited here.
+
+begin;
+
+-- Message threads attached to removed orders.
+delete from public.messages
+where thread_id in (
+  select id::text from public.orders where country = 'united-kingdom'
+);
+
+-- Documents attached to removed orders.
+delete from public.documents
+where order_id in (
+  select id from public.orders where country = 'united-kingdom'
+);
+
+delete from public.orders where country = 'united-kingdom';
+
+-- Compliance matters for services that are no longer sold.
+delete from public.matters
+where service_slug in (
+  'confirmation-statement',
+  'uk-registered-office',
+  'uk-utr',
+  'private-limited-company'
+);
+
+delete from public.messages
+where thread_id in (
+  select id::text from public.matters where service_name ilike '%United Kingdom%'
+);
+
+delete from public.guides
+where slug = 'register-a-uk-limited-company'
+   or country = 'united-kingdom';
+
+delete from public.faqs
+where question ilike '%United Kingdom%' or answer ilike '%United Kingdom%';
+
+delete from public.lawyers
+where jurisdiction = 'United Kingdom';
+
+delete from public.reviews
+where country = 'united-kingdom';
+
+-- Saved onboarding drafts that point at the removed country or service.
+delete from public.drafts
+where payload::text ilike '%united-kingdom%'
+   or payload::text ilike '%private-limited-company%';
+
+commit;
 

@@ -13,7 +13,7 @@ const PREVIEW = "https://site-preview.freebuff.page";
 
 const order = {
   total: 99,
-  currency: "GBP",
+  currency: "USD",
   payment: { paidAt: "" },
 };
 
@@ -25,7 +25,7 @@ function completedSession(overrides: Record<string, unknown> = {}): StripeChecko
         client_reference_id: "UD-ABC12345",
         payment_intent: "pi_123",
         amount_total: 9900,
-        currency: "gbp",
+        currency: "usd",
         ...overrides,
       },
     },
@@ -116,7 +116,7 @@ describe("stripe event decision", () => {
   });
 
   it("rejects a currency that does not match the order", () => {
-    const decision = decideStripeEvent(completedSession({ currency: "usd" }), order);
+    const decision = decideStripeEvent(completedSession({ currency: "eur" }), order);
     expect(decision.action).toBe("reject");
   });
 
@@ -153,10 +153,10 @@ describe("stripe event decision", () => {
 
   it("compares money in the smallest currency unit", () => {
     expect(
-      amountAndCurrencyMatch(order, { amount_total: 9900, currency: "GBP" }),
+      amountAndCurrencyMatch(order, { amount_total: 9900, currency: "USD" }),
     ).toBe(true);
-    expect(amountAndCurrencyMatch(order, { amount_total: 99, currency: "GBP" })).toBe(false);
-    expect(amountAndCurrencyMatch(order, { amount_total: 9900, currency: "USD" })).toBe(false);
+    expect(amountAndCurrencyMatch(order, { amount_total: 99, currency: "USD" })).toBe(false);
+    expect(amountAndCurrencyMatch(order, { amount_total: 9900, currency: "EUR" })).toBe(false);
     expect(amountAndCurrencyMatch(order, {})).toBe(false);
   });
 });

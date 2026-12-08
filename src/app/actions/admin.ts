@@ -221,7 +221,7 @@ export async function saveLawyer(formData: FormData): Promise<void> {
   const admin = await requireAdmin();
   const store = getStore();
   const id = text(formData, "id") || crypto.randomUUID();
-  const jurisdiction = text(formData, "jurisdiction") || "United Kingdom";
+  const jurisdiction = text(formData, "jurisdiction") || "United States";
   const displayName = text(formData, "displayName") || `Partner lawyer, ${jurisdiction}`;
   const practiceAreas = text(formData, "practiceAreas")
     .split(",")

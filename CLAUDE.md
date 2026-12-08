@@ -4,7 +4,7 @@ Instructions for an AI coding agent working in this repository.
 
 ## What this is
 
-Udalla, a Next.js App Router site for business registration and compliance in Nigeria, the UK and the US. Server rendered, TypeScript strict, Tailwind v4, one store interface with Supabase and demo adapters.
+Udalla, a Next.js App Router site for business registration and compliance in the United States. Server rendered, TypeScript strict, Tailwind v4, one store interface with Supabase and demo adapters.
 
 ## Commands
 

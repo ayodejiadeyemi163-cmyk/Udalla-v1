@@ -43,11 +43,11 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   metadataBase: new URL(brand.siteUrl),
   title: {
-    default: "Udalla: business registration in the UK and the US",
+    default: "Udalla: business registration in the United States",
     template: `%s | ${brand.name}`,
   },
   description:
-    "Guided business registration and compliance in the United Kingdom and the United States. Prices shown up front, filings tracked in your dashboard.",
+    "Guided business registration and compliance in the United States. Prices shown up front, filings tracked in your dashboard.",
   applicationName: brand.name,
   authors: [{ name: brand.legalName }],
   openGraph: {
@@ -55,15 +55,15 @@ export const metadata: Metadata = {
     locale: "en_US",
     siteName: brand.name,
     url: brand.siteUrl,
-    title: "Udalla: business registration in the UK and the US",
+    title: "Udalla: business registration in the United States",
     description:
-      "Register a UK company or a US LLC. Stay compliant with reminders and filings handled by licensed partner lawyers.",
+      "Register a Delaware or Wyoming LLC. Stay compliant with reminders and filings handled by licensed partner lawyers.",
   },
   twitter: {
     card: "summary_large_image",
     title: "Udalla: business registration and compliance",
     description:
-      "Guided filing in the UK and the US, with fixed prices and a dashboard that tracks every stage.",
+      "Guided US filing, with fixed prices and a dashboard that tracks every stage.",
   },
   robots: { index: true, follow: true },
   formatDetection: { telephone: false },

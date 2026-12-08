@@ -25,11 +25,6 @@ export const metadata: Metadata = {
 };
 
 const REQUIRED_DOCUMENTS: Record<string, string[]> = {
-  "private-limited-company": [
-    "Identification for each director",
-    "Proof of UK registered office",
-    "Share structure details",
-  ],
   "delaware-llc": [
     "Identification for each member",
     "Principal address",
@@ -236,7 +231,7 @@ export default async function StartOrderPage({
                         placeholder="1000000"
                       />
                       <p className="mt-1 text-[11.5px] text-slate-muted">
-                        Amount in {entry.currency === "GBP" ? "pounds" : "dollars"}. The government fee can change with share capital.
+                        Amount in dollars. The government fee can change with share capital.
                       </p>
                     </div>
                   ) : null}

@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { Breadcrumbs } from "@/components/site/Breadcrumbs";
-import { CountryTabs } from "@/components/site/CountryTabs";
 import { PageHero } from "@/components/site/PageHero";
 import { ArrowRight, Check, CountryMark } from "@/components/ui/Marks";
 import { countries, isCountrySlug, type CountrySlug } from "@/config/countries";
@@ -13,7 +12,7 @@ import { formatMoney } from "@/lib/money";
 export const metadata: Metadata = {
   title: "Business registrations",
   description:
-    "Compare business registration services in the United Kingdom and the United States. Packages and government fees shown up front.",
+    "Compare US business registration services. Packages and government fees shown up front.",
   alternates: process.env.NODE_ENV === "production" ? { canonical: "/services" } : undefined,
 };
 
@@ -24,19 +23,15 @@ export default async function ServicesPage({
 }) {
   const params = await searchParams;
   const catalog = await getCatalog();
-  const active: CountrySlug = isCountrySlug(params.country) ? params.country : "united-kingdom";
+  const active: CountrySlug = isCountrySlug(params.country) ? params.country : "united-states";
 
   return (
     <>
       <PageHero
         eyebrow="Business registrations"
         title="Three registrations. One guided flow."
-        intro="Pick the country, then the structure."
-      >
-        <div className="mt-8">
-          <CountryTabs current={active} basePath="/services" />
-        </div>
-      </PageHero>
+        intro="Pick the structure."
+      />
 
       <section className="bg-cream-50">
         <div className="wrap py-12 md:py-16">
@@ -50,7 +45,7 @@ export default async function ServicesPage({
                   <div className="flex items-start justify-between gap-3">
                     <span className="pill pill-emerald-soft">
                       <CountryMark
-                        mark={countries.find((entry) => entry.slug === service.country)?.mark ?? "ng"}
+                        mark={countries.find((entry) => entry.slug === service.country)?.mark ?? "us"}
                         className="h-3.5 w-3.5"
                       />
                       {service.entityLabel}
@@ -96,18 +91,6 @@ export default async function ServicesPage({
               ))}
           </div>
 
-          <div className="mt-10 grid gap-6 border-t border-cream-300 pt-8 md:grid-cols-3">
-            {countries.map((country) => (
-              <div key={country.slug}>
-                <p className="eyebrow">{country.name}</p>
-                <p className="mt-2 text-[13.5px] leading-relaxed text-navy-950/70">
-                </p>
-                <Link href={`/services/${country.slug}`} className="link-quiet mt-3 inline-block text-[13px]">
-                  Open {country.shortName} services
-                </Link>
-              </div>
-            ))}
-          </div>
           <p className="mt-8 max-w-3xl text-[12px] text-slate-muted">{priceNote}</p>
         </div>
       </section>

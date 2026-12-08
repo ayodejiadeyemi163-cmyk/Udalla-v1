@@ -12,7 +12,7 @@ import { contactFrom, getCatalog } from "@/lib/catalog";
 export const metadata: Metadata = {
   title: "About",
   description:
-    "Udalla is a business registration and compliance platform for founders in the United Kingdom and the United States.",
+    "Udalla is a business registration and compliance platform for founders forming companies in the United States.",
   alternates: process.env.NODE_ENV === "production" ? { canonical: "/about" } : undefined,
 };
 
@@ -25,7 +25,7 @@ export default async function AboutPage() {
       <PageHero
         eyebrow="About"
         title="Registration should feel like a checklist."
-        intro={`${brand.legalName} runs filings in the UK and the US.`}
+        intro={`${brand.legalName} runs US filings.`}
       />
 
       <section className="bg-cream-50">
@@ -43,15 +43,15 @@ export default async function AboutPage() {
                   explained on the registry website.
                 </p>
                 <p>
-                  Udalla turns that into a guided order. Pick a country and a structure, see
+                  Udalla turns that into a guided order. Pick a structure, see
                   the package price and the government fee, fill one form, upload documents and
                   pay. From there, the order shows its stage until the certificate is in your
                   hands.
                 </p>
                 <p>
-                  After registration, the same dashboard carries the deadlines. Annual returns,
-                  confirmation statements, beneficial ownership filings and registered agent
-                  renewals are tracked with reminders 30 and 7 days before each date.
+                  After registration, the same dashboard carries the deadlines. Annual reports,
+                  franchise tax, beneficial ownership filings and registered agent renewals
+                  are tracked with reminders 30 and 7 days before each date.
                 </p>
 
                 <h2>Who does what</h2>
@@ -71,9 +71,9 @@ export default async function AboutPage() {
 
                 <h2>Where we work</h2>
                 <p>
-                  The United Kingdom and the United States, with a partner lawyer
-                  available in each. Prices are quoted in the local currency so there is no
-                  conversion surprise at checkout.
+                  The United States, Delaware and Wyoming filings to be exact, with a
+                  partner lawyer available for compliance work. Prices are quoted in
+                  dollars so there is no conversion surprise at checkout.
                 </p>
               </div>
 

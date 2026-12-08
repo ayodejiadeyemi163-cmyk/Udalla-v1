@@ -39,9 +39,7 @@ export async function requestCompliance(formData: FormData): Promise<void> {
   const lawyers = await store.listLawyers(true);
   const matching =
     lawyers.find((lawyer) =>
-      lawyer.jurisdiction.toLowerCase().includes(
-        service.country === "united-kingdom" ? "kingdom" : "united states",
-      ),
+      lawyer.jurisdiction.toLowerCase().includes("united states"),
     ) ?? lawyers[0];
 
   const now = new Date().toISOString();

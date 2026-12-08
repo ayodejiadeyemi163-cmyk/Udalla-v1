@@ -118,7 +118,7 @@ export default async function ServicePage({
             <div className="lg:col-span-7">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="pill pill-emerald-soft">
-                  <CountryMark mark={countryEntry?.mark ?? "ng"} className="h-3.5 w-3.5" />
+                  <CountryMark mark={countryEntry?.mark ?? "us"} className="h-3.5 w-3.5" />
                   {countryEntry?.name}
                 </span>
                 <span className="pill">{entry.entityLabel}</span>

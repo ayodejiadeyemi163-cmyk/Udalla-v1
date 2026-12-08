@@ -10,7 +10,7 @@ import { getStore } from "@/lib/store";
 export const metadata: Metadata = {
   title: "Guides",
   description:
-    "Plain guides to registering and running a business in the United Kingdom and the United States.",
+    "Plain guides to registering and running a US business.",
   alternates: process.env.NODE_ENV === "production" ? { canonical: "/guides" } : undefined,
 };
 

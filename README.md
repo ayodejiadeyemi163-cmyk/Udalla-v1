@@ -1,6 +1,6 @@
 # Udalla
 
-Business registration and compliance for the United Kingdom and the United States.
+Business registration and compliance for the United States.
 
 ## Stack
 
