@@ -7,7 +7,7 @@ import {
 } from "./env";
 
 const LIVE = "https://udalla.org";
-const PREVIEW = "https://site-47eca64bf48843c49e8be2cdd3730edc.freebuff.page";
+const PREVIEW = "https://preview.udalla.org";
 
 beforeEach(() => {
   // No Supabase keys, so the store choice depends only on demo mode.

@@ -1,6 +1,6 @@
 # Security
 
-Report a vulnerability to eoisama@gmail.com. Do not open a public issue for a live vulnerability.
+Report a vulnerability to the support address set in SUPPORT_EMAIL. Do not open a public issue for a live vulnerability.
 
 We reply within two working days. Please include the affected route, the steps to reproduce and the impact.
 

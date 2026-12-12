@@ -6,9 +6,9 @@
 
 insert into public.settings (id, payload)
 values ('site', '{
-  "contactEmail": "eoisama@gmail.com",
-  "contactPhone": "+1 (713) 887-5886",
-  "whatsappNumber": "17138875886",
+  "contactEmail": "OWNER_TO_FILL",
+  "contactPhone": "OWNER_TO_FILL",
+  "whatsappNumber": "OWNER_TO_FILL",
   "lawyerNote": "Lawyers are independent, licensed practitioners engaged through Udalla.",
   "packagePrices": {},
   "governmentFees": {},

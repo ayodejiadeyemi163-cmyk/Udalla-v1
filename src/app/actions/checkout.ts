@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
+import { brand } from "@/config/brand";
 import { getCatalog } from "@/lib/catalog";
 import { priceSelection } from "@/lib/checkout";
 import { loadDraftForVisitor } from "@/lib/draft";
@@ -324,7 +325,7 @@ export async function payWithTestGateway(formData: FormData): Promise<void> {
   });
 
   await sendEmail({
-    to: process.env.CONTACT_EMAIL || "eoisama@gmail.com",
+    to: brand.supportEmail,
     subject: `New order ${order.reference}`,
     template: "ops-order",
     body: `${order.service} in ${order.country}, package ${order.packageTier}, total ${order.total} ${order.currency}.`,

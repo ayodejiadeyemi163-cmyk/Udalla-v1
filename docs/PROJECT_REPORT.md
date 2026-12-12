@@ -84,7 +84,7 @@ One: `GET /api/cron/reminders`, authorised by `CRON_SECRET`, which writes due re
 | Paystack | Card and transfer payments in naira | `src/lib/payments.ts`, `src/app/api/payments/paystack/route.ts` |
 | Resend | Transactional email when `RESEND_API_KEY` is set | `src/lib/mail.ts` |
 | Google Fonts | Fonts, self hosted at build time | `src/app/layout.tsx` |
-| Cloudflare | Hosting through OpenNext | `freebuff.wrangler.jsonc`, deployment config |
+| Vercel | Hosting for launch | Vercel project settings, `vercel.json` |
 
 ---
 
@@ -372,7 +372,7 @@ x-content-type-options: nosniff
 x-frame-options: DENY
 ```
 
-Host: `https://site-47eca64bf48843c49e8be2cdd3730edc.freebuff.page/`.
+Host: the preview deployment for this branch.
 
 ---
 

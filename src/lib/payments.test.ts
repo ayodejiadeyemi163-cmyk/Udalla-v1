@@ -9,7 +9,7 @@ import {
 
 const SECRET = "whsec_test_secret_for_webhook_tests";
 const LIVE = "https://udalla.org";
-const PREVIEW = "https://site-preview.freebuff.page";
+const PREVIEW = "https://preview.udalla.org";
 
 const order = {
   total: 99,
