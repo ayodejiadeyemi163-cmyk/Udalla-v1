@@ -2,6 +2,7 @@ import "server-only";
 
 import { createClient } from "@supabase/supabase-js";
 import { hasSupabaseConfig } from "@/lib/env";
+import { isCleanableImage, stripImageMetadata } from "@/lib/image-metadata";
 import { quarantineKey, scanStoredFile, type ScanStatus } from "@/lib/scanner";
 import { checkUpload, safeStorageKey } from "@/lib/upload";
 
@@ -59,8 +60,17 @@ export async function storeUpload(input: {
     return { ok: false, reason: "Private storage is not configured." };
   }
 
+  // Images are cleaned before they leave the server. PDFs are accepted as they
+  // are; docs/GO_LIVE.md records that their metadata is not stripped.
+  let body = input.bytes;
+  if (isCleanableImage(check.mime)) {
+    const cleaned = stripImageMetadata(input.bytes, check.mime);
+    if (!cleaned.ok) return { ok: false, reason: cleaned.reason };
+    body = cleaned.bytes;
+  }
+
   const key = safeStorageKey(input.userId, check.extension);
-  const { error } = await client.storage.from(bucket()).upload(key, input.bytes, {
+  const { error } = await client.storage.from(bucket()).upload(key, body, {
     contentType: check.mime,
     upsert: false,
   });
@@ -84,7 +94,7 @@ export async function storeUpload(input: {
     };
   }
 
-  return { ok: true, storageKey: key, mime: check.mime, size: input.size, scanStatus };
+  return { ok: true, storageKey: key, mime: check.mime, size: body.length, scanStatus };
 }
 
 export async function signStoredDownload(
