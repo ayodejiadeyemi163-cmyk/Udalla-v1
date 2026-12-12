@@ -1,15 +1,9 @@
--- Udalla: every migration in one file.
---
--- This is a convenience copy of supabase/migrations/0001 to 0007, joined in
--- order. It is meant for a fresh database in the Supabase SQL editor. The
--- individual files remain the source of truth for supabase db push. Run this
--- once on an empty project, not on a database that already has these objects.
-
+-- Udalla migrations, in order. Run this file once in the Supabase SQL editor.
+-- The individual files in supabase/migrations stay the source of truth.
 
 -- ============================================================
--- 0001_init
+-- supabase/migrations/0001_init.sql
 -- ============================================================
-
 -- Udalla schema.
 -- Postgres 15+. Run with the Supabase CLI: supabase db push
 --
@@ -319,11 +313,9 @@ on conflict (id) do nothing;
 -- URLs are created on the server with the service role only, so no browser can
 -- read a file directly.
 
-
 -- ============================================================
--- 0002_seed
+-- supabase/migrations/0002_seed.sql
 -- ============================================================
-
 -- Seed data.
 -- Prices are NOT seeded here. The pricing config in src/config/pricing.ts is the
 -- source of truth and admin edits are stored in settings.payload, with every
@@ -332,9 +324,9 @@ on conflict (id) do nothing;
 
 insert into public.settings (id, payload)
 values ('site', '{
-  "contactEmail": "eoisama@gmail.com",
-  "contactPhone": "+1 (713) 887-5886",
-  "whatsappNumber": "17138875886",
+  "contactEmail": "OWNER_TO_FILL",
+  "contactPhone": "OWNER_TO_FILL",
+  "whatsappNumber": "OWNER_TO_FILL",
   "lawyerNote": "Lawyers are independent, licensed practitioners engaged through Udalla.",
   "packagePrices": {},
   "governmentFees": {},
@@ -367,11 +359,9 @@ insert into public.guides (slug, title, excerpt, country, reading_minutes, publi
    '["Most non residents forming a US LLC choose Delaware or Wyoming. The right answer depends on what the company is for.", "## Delaware is built for investors", "Delaware has a deep body of company law and courts that investors understand.", "## Wyoming is built for lean ownership", "Wyoming has lower annual costs and does not publish a member list.", "## Both need a registered agent", "A registered agent receives official state mail at a physical address in the state."]'::jsonb)
 on conflict (slug) do nothing;
 
-
 -- ============================================================
--- 0003_remove_nigeria
+-- supabase/migrations/0003_remove_nigeria.sql
 -- ============================================================
-
 -- 0003_remove_nigeria.sql
 --
 -- The site stopped selling Nigerian filings. This migration removes the rows
@@ -424,11 +414,9 @@ where country = 'nigeria';
 
 commit;
 
-
 -- ============================================================
--- 0004_websites
+-- supabase/migrations/0004_websites.sql
 -- ============================================================
-
 -- Website leads and portfolio projects.
 
 create table if not exists public.website_leads (
@@ -475,11 +463,9 @@ alter table public.website_projects enable row level security;
 create policy "website projects are public"
   on public.website_projects for select using (published = true);
 
-
 -- ============================================================
--- 0005_hardening
+-- supabase/migrations/0005_hardening.sql
 -- ============================================================
-
 -- Hardening: append only audit log, shared rate limiter, document scan state.
 
 -- Audit log is append only. The trigger blocks update and delete for every
@@ -551,11 +537,9 @@ alter table public.documents
 alter table public.website_leads
   add column if not exists updated_at timestamptz not null default now();
 
-
 -- ============================================================
--- 0006_session_version
+-- supabase/migrations/0006_session_version.sql
 -- ============================================================
-
 -- Session revocation.
 --
 -- Every profile carries a session_version. A session token records the version
@@ -575,11 +559,9 @@ alter table public.profiles
 -- existing scan_status column already defaults to 'pending', which is what a
 -- file keeps when no scanner is configured.
 
-
 -- ============================================================
--- 0007_remove_uk
+-- supabase/migrations/0007_remove_uk.sql
 -- ============================================================
-
 -- 0007_remove_uk.sql
 --
 -- Udalla now sells United States filings only. This migration removes the rows
@@ -636,4 +618,64 @@ where payload::text ilike '%united-kingdom%'
    or payload::text ilike '%private-limited-company%';
 
 commit;
+
+-- ============================================================
+-- supabase/migrations/0008_mfa.sql
+-- ============================================================
+-- Two factor records and data deletion requests.
+--
+-- user_mfa holds one row per user. The TOTP secret is encrypted by the app
+-- with MFA_ENCRYPTION_KEY before insert, so a database dump alone does not
+-- reveal a usable secret. Recovery codes are stored as HMAC hashes.
+--
+-- deletion_requests records a "delete my data" request until the retention job
+-- has processed it. Both tables have RLS on and no policies, so only the
+-- service role can read or write them.
+
+create table if not exists public.user_mfa (
+  user_id uuid primary key references public.profiles (id) on delete cascade,
+  secret_encrypted text not null,
+  enabled_at timestamptz,
+  recovery_hashes text[] not null default '{}',
+  last_step bigint not null default 0,
+  failed_attempts integer not null default 0,
+  locked_until timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+alter table public.user_mfa enable row level security;
+
+create table if not exists public.deletion_requests (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references public.profiles (id) on delete cascade,
+  email text not null,
+  requested_at timestamptz not null default now(),
+  status text not null default 'open' check (status in ('open', 'done', 'refused')),
+  note text,
+  completed_at timestamptz
+);
+
+alter table public.deletion_requests enable row level security;
+
+create index if not exists deletion_requests_open_idx
+  on public.deletion_requests (requested_at)
+  where status = 'open';
+
+comment on table public.audit_log is
+  'Append only audit log. Personal identifiers are pseudonymised on a completed deletion request.';
+
+-- ============================================================
+-- supabase/migrations/0009_storage.sql
+-- ============================================================
+-- Private document bucket.
+--
+-- The bucket must never be public: documents are served only through a signed
+-- URL that the server creates after an authorisation check. No policy is added
+-- on storage.objects, so the anon and authenticated roles get nothing. The app
+-- uses the service role on the server.
+
+insert into storage.buckets (id, name, public)
+values ('documents', 'documents', false)
+on conflict (id) do update set public = false;
 
