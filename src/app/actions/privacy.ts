@@ -6,6 +6,7 @@ import { brand } from "@/config/brand";
 import { retention } from "@/config/retention";
 import { recordAudit } from "@/lib/audit";
 import { sendEmail } from "@/lib/mail";
+import { recordDeletionRequest } from "@/lib/retention-supabase";
 import { getSessionUser } from "@/lib/session";
 
 export async function requestAccountDeletion(formData: FormData): Promise<void> {
@@ -15,6 +16,8 @@ export async function requestAccountDeletion(formData: FormData): Promise<void> 
   if (formData.get("confirm") !== "on") {
     redirect("/dashboard/privacy");
   }
+
+  await recordDeletionRequest({ userId: user.id, email: user.email });
 
   await recordAudit({
     actorId: user.id,
