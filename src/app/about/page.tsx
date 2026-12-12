@@ -101,6 +101,9 @@ export default async function AboutPage() {
                 <div className="divide-y divide-cream-300">
                   {[
                     { label: "Legal name", value: brand.legalName },
+                    { label: "Address", value: brand.company.addressLine },
+                    { label: "Registered in", value: brand.company.registeredState },
+                    { label: "Registration number", value: brand.company.registrationNumber },
                     { label: "Domain", value: brand.domain },
                     { label: "Email", value: contact.email },
                     { label: "Phone", value: contact.phone },

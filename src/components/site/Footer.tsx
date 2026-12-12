@@ -107,7 +107,7 @@ export function Footer({
             </p>
           </div>
           <p className="mt-4 max-w-3xl text-[12px] leading-relaxed text-slate-muted">
-            {contact.notLawFirm} {brand.filingNote}
+            {brand.operatorLine} {contact.notLawFirm}
           </p>
         </div>
       </div>

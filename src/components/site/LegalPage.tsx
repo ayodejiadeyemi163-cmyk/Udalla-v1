@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { brand } from "@/config/brand";
 import { Breadcrumbs } from "./Breadcrumbs";
 import { PageHero } from "./PageHero";
 import type { LegalDoc } from "@/content/legal";
@@ -72,6 +73,10 @@ export function LegalPage({ doc }: { doc: LegalDoc }) {
                   </section>
                 ))}
               </div>
+
+              <p className="mt-10 border-t border-cream-300 pt-5 text-[12px] leading-relaxed text-slate-muted">
+                {brand.operatorLine} {brand.notLawFirm}
+              </p>
             </div>
           </div>
         </div>

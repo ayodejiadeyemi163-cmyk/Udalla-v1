@@ -22,8 +22,9 @@ export default async function AdminLawyersPage({
       <div>
         <h2 className="font-display text-[22px] tracking-[-0.02em]">Partner lawyers</h2>
         <p className="mt-1 max-w-2xl text-[12.5px] leading-relaxed text-slate-muted">
-          Cards show on the home, compliance and about pages. Unapproved lawyers are hidden.
-          An approved lawyer without a name and photo shows typography only: Partner lawyer,
+          The public site shows no lawyer profiles. These records assign compliance matters
+          and appear only inside the admin and lawyer areas. Unapproved lawyers are hidden from
+          assignment lists. An approved lawyer without a name and photo shows typography only: Partner lawyer,
           jurisdiction.
         </p>
       </div>
