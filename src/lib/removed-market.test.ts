@@ -16,6 +16,9 @@ const ROOTS = ["src", "supabase", "docs", "README.md", "tests"];
 const SKIP_PREFIXES = ["supabase/migrations/"];
 const SKIP_FILES = new Set([
   "docs/PROJECT_REPORT.md",
+  // The gateway decision doc must name the provider that was removed, so the
+  // owner can compare onboarding countries. It sells nothing.
+  "docs/PAYMENTS.md",
   "src/lib/removed-market.test.ts",
   "supabase/all-migrations.sql",
 ]);

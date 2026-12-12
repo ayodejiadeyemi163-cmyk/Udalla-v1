@@ -79,9 +79,9 @@ price with each provider before you choose. The decision is the owner's.
 | --- | --- | --- |
 | Fly.io machine, 1 shared CPU, 2 GB | ClamAV container with a volume for signatures | USD 10 to 15 |
 | Hetzner Cloud CX22, 2 vCPU, 4 GB | Cheapest fixed instance, manual setup | EUR 4 to 5 |
-| DigitalOcean droplet, 2 GB | Simple setup, snapshots extra | USD 12 |
+| DigitalOcean droplet, 2 GB | Short setup, snapshots extra | USD 12 |
 | AWS ECS Fargate, 0.5 vCPU, 2 GB | No server to patch, more setup | USD 25 to 40 |
-| Railway or Render container, 2 GB | Easy deploys, sleeps on some plans | USD 7 to 20 |
+| Railway or Render container, 2 GB | Short deploys, sleeps on some plans | USD 7 to 20 |
 
 Do not deploy the scanner on the same host as the app: a scanner that consumes
 memory should not be able to slow the site down.

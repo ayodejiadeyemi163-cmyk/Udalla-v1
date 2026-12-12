@@ -11,7 +11,6 @@ import {
   startMfaEnrolment,
 } from "@/app/actions/mfa";
 import { brand } from "@/config/brand";
-import { sessionSecret } from "@/lib/env";
 import { decryptSecret, parseEncryptionKey, MFA_KEY_MISSING } from "@/lib/mfa/crypto";
 import { hasMfaTicket, hasStepUp } from "@/lib/mfa/guard";
 import { mfaRequiredFor } from "@/lib/mfa/policy";

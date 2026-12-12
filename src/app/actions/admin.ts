@@ -6,6 +6,7 @@ import { z } from "zod";
 
 import { requireAdmin, requireLawyer } from "@/lib/auth";
 import { requireStepUp } from "@/lib/mfa/guard";
+import { canConfirmTransfer, compareTransfer } from "@/lib/manual-payments";
 import { recordAudit } from "@/lib/audit";
 import { getCatalog } from "@/lib/catalog";
 import { formatMoney } from "@/lib/money";
@@ -320,6 +321,65 @@ export async function updateOrderStatus(formData: FormData): Promise<void> {
   revalidatePath("/admin");
   revalidatePath(`/dashboard/orders/${order.id}`);
   redirect("/admin?saved=1");
+}
+
+export async function confirmManualPayment(formData: FormData): Promise<void> {
+  const admin = await requireAdmin();
+  await requireStepUp(admin);
+  const store = getStore();
+
+  const orderId = text(formData, "orderId");
+  const amountReceived = Number(formData.get("amountReceived"));
+  const order = await store.getOrder(orderId);
+
+  if (!order || order.payment.provider !== "manual-transfer") {
+    redirect("/admin/payments?error=Order%20not%20found");
+  }
+  if (order.payment.paidAt) {
+    redirect("/admin/payments?error=This%20transfer%20is%20already%20confirmed");
+  }
+  if (!Number.isFinite(amountReceived) || amountReceived <= 0) {
+    redirect("/admin/payments?error=Enter%20the%20amount%20received");
+  }
+
+  const match = compareTransfer(amountReceived, order.total);
+  if (!canConfirmTransfer(match)) {
+    // The rule for a short transfer is the owner's decision, so nothing is
+    // marked paid until that rule exists.
+    redirect("/admin/payments?error=Short%20transfer.%20A%20rule%20is%20needed%20before%20this%20can%20be%20confirmed.");
+  }
+
+  const now = new Date().toISOString();
+  await store.updateOrder(order.id, {
+    payment: { ...order.payment, paidAt: now },
+    timeline: [
+      ...order.timeline,
+      {
+        status: order.status,
+        at: now,
+        note:
+          match.status === "over"
+            ? `Bank transfer confirmed. Overpaid by ${match.difference} ${order.currency}.`
+            : "Bank transfer confirmed.",
+      },
+    ],
+  });
+
+  await recordAudit({
+    actorId: admin.id,
+    action: "payment.manual_confirmed",
+    target: order.id,
+    meta: {
+      reference: order.reference,
+      amountReceived: String(amountReceived),
+      difference: String(match.difference),
+      status: match.status,
+    },
+  });
+
+  revalidatePath("/admin/payments");
+  revalidatePath("/admin");
+  redirect("/admin/payments?saved=1");
 }
 
 export async function assignOrder(formData: FormData): Promise<void> {

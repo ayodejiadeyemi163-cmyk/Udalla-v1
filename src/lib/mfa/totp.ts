@@ -6,7 +6,6 @@
 import { toArrayBuffer } from "./bytes";
 
 const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
-const encoder = new TextEncoder();
 
 export const TOTP_PERIOD_SECONDS = 30;
 export const TOTP_DIGITS = 6;

@@ -205,6 +205,8 @@ export async function confirmStepUp(formData: FormData): Promise<void> {
 }
 
 export async function disableMfa(formData: FormData): Promise<void> {
+  // The confirmation flag is not needed: the step-up cookie is the proof.
+  void formData;
   const user = await getSessionUser();
   if (!user) redirect("/login");
 

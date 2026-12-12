@@ -6,7 +6,14 @@ import { DocumentsStep } from "@/components/checkout/DocumentsStep";
 import { PackagePicker } from "@/components/checkout/PackagePicker";
 import { PeopleEditor } from "@/components/checkout/PeopleEditor";
 import { StepIndicator } from "@/components/checkout/StepIndicator";
-import { payWithStripe, payWithTestGateway, saveBusinessStep, saveReviewStep } from "@/app/actions/checkout";
+import {
+  payWithManualTransfer,
+  payWithStripe,
+  payWithTestGateway,
+  saveBusinessStep,
+  saveReviewStep,
+} from "@/app/actions/checkout";
+import { manualTransferEnabled } from "@/lib/manual-payments";
 import { Breadcrumbs } from "@/components/site/Breadcrumbs";
 import { Lock } from "@/components/ui/Marks";
 import { priceNote } from "@/config/pricing";
@@ -490,6 +497,19 @@ export default async function StartOrderPage({
                       </p>
                     </div>
                   )}
+
+                  {manualTransferEnabled() ? (
+                    <form action={payWithManualTransfer}>
+                      <input type="hidden" name="draftId" value={draft.id} />
+                      <button type="submit" className="btn btn-quiet w-full">
+                        Pay by bank transfer
+                      </button>
+                      <p className="mt-2 text-[11.5px] text-slate-muted">
+                        You will see the bank details and a reference. The order starts once
+                        the transfer is confirmed by the team.
+                      </p>
+                    </form>
+                  ) : null}
 
                   <div className="flex items-center gap-2 text-[11.5px] text-slate-muted">
                     <Lock /> Card details are handled by the payment provider. We never see them.

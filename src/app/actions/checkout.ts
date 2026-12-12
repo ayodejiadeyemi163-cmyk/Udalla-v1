@@ -12,6 +12,7 @@ import { loadDraftForVisitor } from "@/lib/draft";
 import { PAYMENTS_UNAVAILABLE, siteUrl, testPaymentsAllowed } from "@/lib/env";
 import { sendEmail } from "@/lib/mail";
 import { initialiseStripeCheckout, stripeEnabled } from "@/lib/payments";
+import { manualTransferEnabled } from "@/lib/manual-payments";
 import { clientKey } from "@/lib/rate-limit";
 import { limitFor, type RateLimitKey } from "@/lib/rate-limits";
 import { checkRateLimitShared } from "@/lib/rate-limit-db";
@@ -333,6 +334,45 @@ export async function payWithTestGateway(formData: FormData): Promise<void> {
 
   revalidatePath("/dashboard");
   redirect(`/thank-you/${order.reference}`);
+}
+
+export async function payWithManualTransfer(formData: FormData): Promise<void> {
+  const draftId = String(formData.get("draftId") ?? "");
+  const { draft } = await context(draftId);
+
+  if (!manualTransferEnabled()) {
+    redirect(stepUrl(draft, 6, PAYMENTS_UNAVAILABLE));
+  }
+  if (!draft.consent) {
+    redirect(stepUrl(draft, 6, "Confirm the consent step before paying."));
+  }
+  if (!(await withinLimit("checkout-pay"))) {
+    redirect(stepUrl(draft, 6, "Too many payment attempts. Try again in a minute."));
+  }
+
+  const order = await buildOrder(draft, "manual-transfer");
+
+  await recordAudit({
+    actorId: draft.userId ?? draft.visitorId,
+    action: "order.created",
+    target: order.id,
+    meta: { provider: "manual-transfer", reference: order.reference },
+  });
+
+  await sendEmail({
+    to: draft.contactEmail,
+    subject: `Order ${order.reference} awaiting your bank transfer`,
+    template: "order-awaiting-transfer",
+    body: [
+      `Your order ${order.reference} is saved.`,
+      "",
+      "Use the payment reference on the bank transfer page so we can match it.",
+      "Your filing starts once the transfer is confirmed.",
+    ].join("\n"),
+  });
+
+  revalidatePath("/admin/payments");
+  redirect(`/pay/manual/${order.reference}`);
 }
 
 export async function payWithStripe(formData: FormData): Promise<void> {

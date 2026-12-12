@@ -12,6 +12,7 @@ export const metadata: Metadata = {
 const links = [
   { href: "/admin", label: "Orders" },
   { href: "/admin/matters", label: "Matters" },
+  { href: "/admin/payments", label: "Payments" },
   { href: "/admin/leads", label: "Leads" },
   { href: "/admin/pricing", label: "Pricing" },
   { href: "/admin/content", label: "Content" },

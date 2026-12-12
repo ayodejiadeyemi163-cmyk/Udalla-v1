@@ -94,7 +94,12 @@ export interface PaymentInitInput {
 }
 
 export type PaymentInitResult =
-  | { ok: true; redirectUrl: string; reference: string; provider: "stripe" }
+  | {
+      ok: true;
+      redirectUrl: string;
+      reference: string;
+      provider: "stripe" | "manual-transfer" | "swift-transfer";
+    }
   | { ok: false; message: string };
 
 export function stripeEnabled(): boolean {

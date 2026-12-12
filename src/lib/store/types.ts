@@ -90,8 +90,9 @@ export interface DocumentRecord {
 }
 
 export interface Payment {
-  provider: "test" | "stripe" | "second-gateway";
+  provider: "test" | "stripe" | "manual-transfer" | "swift-transfer" | "second-gateway";
   reference: string;
+  /** Empty while the order waits for a confirmed bank transfer. */
   paidAt: string;
 }
 
