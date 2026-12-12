@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { hasStepUp } from "@/lib/mfa/guard";
 import { getSessionUser } from "@/lib/session";
 import { getStore } from "@/lib/store";
 
@@ -16,6 +17,14 @@ export async function GET(
   const user = await getSessionUser();
   if (!user || user.role !== "admin") {
     return NextResponse.json({ error: "Not authorised" }, { status: 403 });
+  }
+
+  // A data export contains personal data, so it needs a fresh challenge.
+  if (!(await hasStepUp(user.id))) {
+    const url = new URL("/account/security", _request.url);
+    url.searchParams.set("stepup", "1");
+    url.searchParams.set("next", `/admin/export/${(await params).type}`);
+    return NextResponse.redirect(url);
   }
 
   const { type } = await params;

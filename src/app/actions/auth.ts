@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 
 import { previewSignInAllowed, siteUrl } from "@/lib/env";
+import { clearMfaTickets } from "@/lib/mfa/guard";
 import {
   clearSessionCookie,
   getSessionUser,
@@ -80,6 +81,7 @@ export async function previewSignIn(formData: FormData): Promise<void> {
 export async function signOutAction(): Promise<void> {
   const user = await getSessionUser();
   if (user) await revokeUserSessions(user.id);
+  await clearMfaTickets();
   await clearSessionCookie();
   redirect("/");
 }

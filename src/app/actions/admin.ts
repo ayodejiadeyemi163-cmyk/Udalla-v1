@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 
 import { requireAdmin, requireLawyer } from "@/lib/auth";
+import { requireStepUp } from "@/lib/mfa/guard";
 import { recordAudit } from "@/lib/audit";
 import { getCatalog } from "@/lib/catalog";
 import { formatMoney } from "@/lib/money";
@@ -30,6 +31,7 @@ function refreshPricing(): void {
 
 export async function savePricing(formData: FormData): Promise<void> {
   const admin = await requireAdmin();
+  await requireStepUp(admin);
   const store = getStore();
   const catalog = await getCatalog();
   const kind = text(formData, "kind");
