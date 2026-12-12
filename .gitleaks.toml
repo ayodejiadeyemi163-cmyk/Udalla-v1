@@ -1,0 +1,12 @@
+# gitleaks configuration. The backup bundle and the lockfile are not secrets.
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Generated files and local backups"
+paths = [
+  '''^files/.*''',
+  '''^package-lock\.json$''',
+  '''^\.next/''',
+]

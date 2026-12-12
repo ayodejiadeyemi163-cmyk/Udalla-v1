@@ -1,11 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 
 import { EnquiryForm } from "@/components/forms/EnquiryForm";
 import { Breadcrumbs } from "@/components/site/Breadcrumbs";
 import { PageHero } from "@/components/site/PageHero";
 import { CountryMark } from "@/components/ui/Marks";
-import { brand } from "@/config/brand";
 import { countries } from "@/config/countries";
 import { contactFrom, getCatalog } from "@/lib/catalog";
 

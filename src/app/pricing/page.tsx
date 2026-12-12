@@ -7,7 +7,7 @@ import { MobileCtaBar } from "@/components/site/MobileCtaBar";
 import { PageHero } from "@/components/site/PageHero";
 import { Check, CountryMark } from "@/components/ui/Marks";
 import { countries } from "@/config/countries";
-import { packageOrder, priceNote, type CurrencyCode, type PackageTier } from "@/config/pricing";
+import { packageOrder, type CurrencyCode, type PackageTier } from "@/config/pricing";
 import { contactFrom, getCatalog } from "@/lib/catalog";
 import { formatMoney } from "@/lib/money";
 

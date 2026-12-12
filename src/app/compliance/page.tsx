@@ -5,7 +5,6 @@ import { Breadcrumbs } from "@/components/site/Breadcrumbs";
 import { ClosingBanner } from "@/components/site/ClosingBanner";
 import { PageHero } from "@/components/site/PageHero";
 import { ArrowRight, CountryMark } from "@/components/ui/Marks";
-import { brand } from "@/config/brand";
 import { countries } from "@/config/countries";
 import { contactFrom, getCatalog } from "@/lib/catalog";
 import { formatMoney } from "@/lib/money";
