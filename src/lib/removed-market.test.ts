@@ -19,6 +19,9 @@ const SKIP_FILES = new Set([
   // The gateway decision doc must name the provider that was removed, so the
   // owner can compare onboarding countries. It sells nothing.
   "docs/PAYMENTS.md",
+  // The pricing proposal records why there is no UK benchmark. It sells
+  // nothing and must name the market it turned down.
+  "docs/PRICING_PROPOSAL.md",
   "src/lib/removed-market.test.ts",
   "supabase/all-migrations.sql",
 ]);
