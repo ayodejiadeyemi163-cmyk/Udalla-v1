@@ -19,7 +19,9 @@ import {
   verifyTotp,
 } from "./totp";
 
-const RFC_SECRET = "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ";
+// RFC 6238 appendix B uses the ASCII secret "12345678901234567890". It is
+// built here so no key-like string sits in the source.
+const RFC_SECRET = base32Encode(new TextEncoder().encode("12345678901234567890"));
 
 describe("base32", () => {
   it("round trips bytes", () => {

@@ -1,0 +1,8 @@
+# One entry only. This is a test fixture, not a secret.
+#
+# src/lib/mfa/mfa.test.ts line 22 held the published RFC 6238 appendix B test
+# vector, which is base32 of the ASCII string "12345678901234567890". The rule
+# generic-api-key reads it as a key. The commit is already on the remote, so it
+# stays in history and only this single fingerprint is ignored. The literal is
+# built at test time from now on, so new commits do not match.
+6324ec95ff06d554ceead7406cdfbdbcf49072bc:src/lib/mfa/mfa.test.ts:generic-api-key:22
